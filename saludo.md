@@ -17,3 +17,5 @@ NO RESPONDAS MENSAJES DENTRO DE LA APP HASTA QUE NO DEMOS TU ALTA. TU AGENCIA Y 
 Aqui encontraras toda la info y el link de descarga de la APP SUGO ⬇️
 
 https://t.me/+9yys0gKrcv5kYjVh
+
+Nuestro horario de atención es de 14 a 22hs
