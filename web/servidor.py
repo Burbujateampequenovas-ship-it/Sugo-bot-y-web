@@ -134,8 +134,19 @@ def usuarios_del_panel() -> dict[str, str]:
 
 
 def es_dueno(usuario: str | None) -> bool:
-    """Los de ADMIN_USUARIOS: los únicos que ven "Usuarios", invitan y sacan gente."""
-    return bool(usuario) and usuario in cargar_usuarios()
+    """Los únicos que ven "Usuarios", invitan y sacan gente: los de ADMIN_USUARIOS y los registrados que un dueño
+    marcó como dueños."""
+    if not usuario:
+        return False
+    if usuario in cargar_usuarios():
+        return True
+    if not REGISTRO_INVITACIONES:
+        return False
+    try:
+        return usuario in db.duenos_registrados()
+    except Exception as error:
+        print(f"No pude leer los dueños: {type(error).__name__}: {error}", flush=True)
+        return False
 
 
 app = Flask(__name__, static_folder=str(CARPETA / "publico"), static_url_path="",
@@ -1339,6 +1350,23 @@ def usuarios_sacar():
         return _pagina_usuarios(error=str(e))
     print(f"Panel: {_usuario_de_la_sesion()} sacó del panel a «{quien}»", flush=True)
     return _pagina_usuarios(aviso=f"«{quien}» ya no puede entrar al panel.")
+
+
+@app.post("/admin/usuarios/dueno")
+@requiere_dueno
+def usuarios_dueno():
+    if not _csrf_valido():
+        return _pagina_usuarios(error="La página había vencido: no se cambió nada. Probá de nuevo.")
+    quien = request.form.get("usuario", "")[:40]
+    dueno = request.form.get("dueno") == "si"
+    if quien in cargar_usuarios():
+        return _pagina_usuarios(error="Ese usuario es dueño desde la variable ADMIN_USUARIOS.")
+    try:
+        db.cambiar_dueno(quien, dueno)
+    except ValueError as e:
+        return _pagina_usuarios(error=str(e))
+    print(f"Panel: {_usuario_de_la_sesion()} {'hizo dueño' if dueno else 'sacó de dueño'} a «{quien}»", flush=True)
+    return _pagina_usuarios(aviso=f"«{quien}» {'ahora es dueño: puede invitar y sacar gente' if dueno else 'ya no es dueño'}.")
 
 
 @app.route("/admin/registro", methods=["GET", "POST"])

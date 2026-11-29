@@ -998,6 +998,7 @@ usuarios_panel = Table(
     Column("clave", Text, nullable=False),               # cifrada (nunca la contraseña en sí)
     Column("creado", DateTime, nullable=False),
     Column("invitado_por", String(40), nullable=False, default=""),
+    Column("dueno", Boolean, nullable=False, default=False),   # puede invitar y sacar gente, como los de la variable
 )
 invitaciones = Table(
     "invitaciones", meta,
@@ -1023,9 +1024,22 @@ def usuarios_registrados() -> dict[str, str]:
 
 def listar_usuarios_registrados() -> list[dict]:
     with motor.connect() as con:
-        filas = con.execute(select(usuarios_panel.c.usuario, usuarios_panel.c.creado, usuarios_panel.c.invitado_por)
+        filas = con.execute(select(usuarios_panel.c.usuario, usuarios_panel.c.creado, usuarios_panel.c.invitado_por,
+                                   usuarios_panel.c.dueno)
                             .order_by(usuarios_panel.c.creado.desc())).mappings().all()
     return [dict(f) for f in filas]
+
+
+def duenos_registrados() -> set[str]:
+    with motor.connect() as con:
+        return set(con.execute(select(usuarios_panel.c.usuario).where(usuarios_panel.c.dueno.is_(True))).scalars())
+
+
+def cambiar_dueno(usuario: str, dueno: bool) -> None:
+    with _candado, motor.begin() as con:
+        if not con.execute(usuarios_panel.update().where(usuarios_panel.c.usuario == usuario)
+                           .values(dueno=dueno)).rowcount:
+            raise ValueError("Ese usuario no existe.")
 
 
 def borrar_usuario_registrado(usuario: str) -> None:
@@ -1073,7 +1087,7 @@ def usar_invitacion(codigo: str, usuario: str, clave_cifrada: str, ocupados: set
         if not marcada.rowcount:
             raise ValueError("El link de invitación no vale (ya se usó o venció). Pedí uno nuevo.")
         con.execute(usuarios_panel.insert().values(usuario=usuario, clave=clave_cifrada, creado=ahora,
-                                                   invitado_por=r["creada_por"]))
+                                                   invitado_por=r["creada_por"], dueno=False))
 
 
 def invitaciones_pendientes() -> list[dict]:

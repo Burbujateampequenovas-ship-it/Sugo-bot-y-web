@@ -471,3 +471,17 @@ def test_anular_invitacion(equipo, con_registro):
     huella = db.invitaciones_pendientes()[0]["huella"]
     equipo.post("/admin/usuarios/anular", data={"csrf": equipo.csrf, "huella": huella})
     assert _registrarse(link)[1].status_code == 404
+
+
+def test_dueno_registrado_puede_invitar(equipo, con_registro):
+    link = _link_de(equipo.post("/admin/usuarios/invitar", data={"csrf": equipo.csrf}).get_data(as_text=True))
+    ella, _ = _registrarse(link, usuario="ella")
+    assert ella.get("/admin/usuarios").status_code == 404
+    equipo.post("/admin/usuarios/dueno", data={"csrf": equipo.csrf, "usuario": "ella", "dueno": "si"})
+    pagina = ella.get("/admin/usuarios")
+    assert pagina.status_code == 200
+    csrf = re.search(r'name="csrf" value="([^"]+)"', pagina.get_data(as_text=True)).group(1)
+    assert "class=\"enlace\"" in ella.post("/admin/usuarios/invitar", data={"csrf": csrf}).get_data(as_text=True)
+    # a un dueño de la variable no se lo puede tocar desde el panel
+    r = ella.post("/admin/usuarios/sacar", data={"csrf": csrf, "usuario": "admin"}).get_data(as_text=True)
+    assert "ADMIN_USUARIOS" in r

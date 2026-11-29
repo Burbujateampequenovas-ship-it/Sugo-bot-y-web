@@ -10,6 +10,7 @@
 .chico{min-height:34px;padding:5px 12px;border-radius:999px;border:1px solid var(--linea);background:var(--superficie-2);color:var(--tinta);font:800 13px var(--texto);cursor:pointer;white-space:nowrap}
 .chico:hover{border-color:var(--tinta-suave)}
 td form{margin:0}
+.acciones{display:flex;gap:6px;flex-wrap:wrap}
 @media (max-width:820px){.chico{min-height:40px}}
 {% endblock %}
 {% block cuerpo %}
@@ -42,7 +43,7 @@ td form{margin:0}
 
   <div class="tabla-caja">
     <table>
-      <colgroup><col style="width:35%"><col><col style="width:150px"></colgroup>
+      <colgroup><col style="width:35%"><col><col style="width:260px"></colgroup>
       <thead><tr><th>Usuario</th><th>Desde</th><th>Acciones</th></tr></thead>
       <tbody>
       {% for d in duenos %}
@@ -50,15 +51,21 @@ td form{margin:0}
       {% endfor %}
       {% for u in registrados %}
         <tr>
-          <td class="nombre"><b>{{ u.usuario }}</b><small>invitado por {{ u.invitado_por }}</small></td>
+          <td class="nombre"><b>{{ u.usuario }}</b><small>{% if u.dueno %}dueño · {% endif %}invitado por {{ u.invitado_por }}</small></td>
           <td class="num" data-col="Desde">{{ u.cuando }}</td>
-          <td data-col="Acciones">
+          <td data-col="Acciones"><div class="acciones">
+            <form method="post" action="/admin/usuarios/dueno"{% if not u.dueno %} data-confirmar="¿Hacer dueño a {{ u.usuario }}? Va a poder invitar y sacar gente del panel."{% endif %}>
+              <input type="hidden" name="csrf" value="{{ csrf() }}">
+              <input type="hidden" name="usuario" value="{{ u.usuario }}">
+              <input type="hidden" name="dueno" value="{{ 'no' if u.dueno else 'si' }}">
+              <button class="chico" type="submit">{{ 'Quitar dueño' if u.dueno else 'Hacer dueño' }}</button>
+            </form>
             <form method="post" action="/admin/usuarios/sacar" data-confirmar="¿Sacar a {{ u.usuario }} del panel? No va a poder entrar más (si vuelve, le mandás otra invitación).">
               <input type="hidden" name="csrf" value="{{ csrf() }}">
               <input type="hidden" name="usuario" value="{{ u.usuario }}">
               <button class="chico" type="submit">Sacar del panel</button>
             </form>
-          </td>
+          </div></td>
         </tr>
       {% endfor %}
       </tbody>
