@@ -1,0 +1,26 @@
+{% include "_estilos_panel.html" %}
+.caja{background:var(--superficie);border:1px solid var(--linea);border-radius:16px;padding:16px 18px;margin-bottom:18px}
+.caja h2{font-size:18px;margin-bottom:4px}
+.caja .sub{margin:0 0 14px;color:var(--tinta-suave);font-size:13.5px}
+.tarjeta{cursor:default}
+.tarjeta small{display:block;color:var(--tinta-suave);font-size:12.5px;margin-top:2px}
+a.tarjeta{text-decoration:none;cursor:pointer}
+.tarjeta.alerta b{color:var(--rojo)}
+.marca{display:inline-block;font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.e-activa,.a-aprobada{background:var(--verde-suave);color:var(--verde)}
+.e-bloqueada,.a-sin_apelar{background:var(--rojo-suave);color:var(--rojo)}
+.a-en_revision{background:var(--ambar-suave);color:var(--ambar)}
+.e-eliminada,.a-rechazada,.a-no_apelable,.t-tipo{background:var(--gris-suave);color:var(--tinta-suave)}
+.bloqueos{display:flex;gap:4px;flex-wrap:wrap}
+.bloqueos .marca{background:var(--rojo-suave);color:var(--rojo)}
+select.filtro{min-height:44px;border:1px solid var(--linea);border-radius:12px;background:var(--superficie);padding:8px 12px;font-weight:700}
+.casilla{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer}
+.casilla input{width:20px;height:20px;accent-color:var(--verde)}
+.enlace{color:var(--verde);font-weight:800;text-decoration:none}
+.enlace:hover{text-decoration:underline}
+.botones{display:flex;gap:8px;flex-wrap:wrap}
+.chico{display:inline-flex;align-items:center;min-height:34px;padding:5px 12px;border-radius:999px;border:1px solid var(--linea);background:var(--superficie-2);color:var(--tinta);font:800 13px var(--texto);cursor:pointer;white-space:nowrap;text-decoration:none}
+.chico:hover{border-color:var(--tinta-suave)}
+.chico.peligro:hover{border-color:var(--rojo);color:var(--rojo)}
+.texto-notas{white-space:pre-line;color:var(--tinta-suave);font-size:13.5px}
+#filas tr[hidden],#filas-r tr[hidden]{display:none!important}

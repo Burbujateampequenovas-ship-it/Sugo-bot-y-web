@@ -1,0 +1,43 @@
+/* La barra de arriba del panel (logo, pestañas, tema y Salir): la usan todas las páginas del equipo. */
+.barra{position:sticky;top:0;z-index:5;background:var(--superficie);border-bottom:1px solid var(--linea)}
+.barra .dentro{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1500px;margin:0 auto;padding:10px 16px}
+.barra .derecha{display:flex;align-items:center;gap:8px}
+.pestanas{display:flex;gap:4px;margin-right:auto;margin-left:18px}
+.pestanas a{text-decoration:none;font-weight:800;font-size:15px;padding:8px 12px;border-radius:10px;color:var(--tinta-suave)}
+.pestanas a[aria-current]{background:var(--superficie-2);color:var(--tinta)}
+.quien{font-weight:700;color:var(--tinta-suave);font-size:14px}
+.seccion-actual,.menu-boton,.salir-menu,.menu-fondo{display:none}
+/* Celular: menú hamburguesa. Arriba quedan el logo, la sección en la que estás, el tema y el botón ☰;
+   al tocarlo se despliega la lista de secciones (con "Salir" al final) debajo de la barra.
+   Hasta 1100 px: más angosto, las 8 pestañas no entran en un renglón. */
+@media (max-width:1100px){
+  .quien,.barra .salir{display:none}
+  .barra .dentro{gap:8px;padding:8px 12px}
+  .barra .logo{font-size:15px}
+  .barra .logo span{display:none}
+  .barra .logo img{width:32px;height:32px}
+  .seccion-actual{display:block;margin-right:auto;font:800 17px var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .barra .derecha .tema{width:42px;height:42px}
+  .menu-boton{display:grid;place-items:center;width:42px;height:42px;padding:0;border-radius:12px;border:1px solid var(--linea);background:var(--superficie);color:var(--tinta);cursor:pointer}
+  .menu-boton svg{width:22px;height:22px;overflow:visible}
+  .menu-boton path{transition:transform .2s,opacity .2s;transform-origin:12px 12px}
+  .menu-abierto .menu-boton{background:var(--superficie-2)}
+  .menu-abierto .raya-1{transform:translateY(5px) rotate(45deg)}
+  .menu-abierto .raya-2{opacity:0}
+  .menu-abierto .raya-3{transform:translateY(-5px) rotate(-45deg)}
+  .pestanas{display:none;position:absolute;top:100%;left:0;right:0;z-index:2;margin:0;padding:8px 12px 14px;flex-direction:column;gap:2px;
+    background:var(--superficie);border-bottom:1px solid var(--linea);box-shadow:var(--sombra);max-height:calc(100dvh - 60px);overflow-y:auto}
+  .menu-abierto .pestanas{display:flex}
+  .pestanas a{display:flex;align-items:center;min-height:48px;padding:10px 14px;font-size:16.5px;border-radius:12px}
+  .pestanas a[aria-current]{background:var(--verde-suave);color:var(--verde)}
+  .salir-menu{display:block;margin-top:8px;padding-top:10px;border-top:1px solid var(--linea)}
+  .salir-menu button{width:100%;min-height:48px;padding:10px 14px;border:0;border-radius:12px;background:none;text-align:left;font:800 16.5px var(--texto);color:var(--rojo);cursor:pointer}
+  .salir-menu button small{font-weight:700;color:var(--tinta-suave);font-size:14px}
+  .menu-fondo:not([hidden]){display:block;position:fixed;inset:0;top:0;z-index:1;background:rgba(5,10,22,.45)}
+  .barra .dentro{position:relative;z-index:3;background:var(--superficie)}
+}
+@media (max-width:820px){
+  .contenido{padding:16px 12px 40px}
+  .titulo-seccion h1{font-size:23px}
+  .aviso{font-size:13.5px;padding:8px 12px;margin-bottom:14px}
+}

@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supernovas</title>
+<link rel="icon" type="image/png" href="img/logo-sn-64.png">
+<link rel="apple-touch-icon" href="img/logo-sn-192.png">
+<meta name="theme-color" content="#0b1222">
+<meta property="og:title" content="Supernovas">
+<meta property="og:description" content="Agencia de anfitrionas para aplicaciones de chat. Te acompañamos paso a paso desde tu alta.">
+<meta property="og:image" content="https://agenciasupernovas.com/img/logo-sn.png">
+<meta name="description" content="Supernovas es una agencia de anfitrionas para aplicaciones de chat y llamadas. Te acompañamos paso a paso desde tu alta y tu capacitación. Solo para mayores de 18 años.">
+<link rel="canonical" href="https://agenciasupernovas.com/">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Organization",
+ "name": "Supernovas",
+ "url": "https://agenciasupernovas.com/",
+ "logo": "https://agenciasupernovas.com/img/logo-sn-192.png",
+ "description": "Agencia de anfitrionas para aplicaciones de chat y llamadas, con base en Buenos Aires, Argentina.",
+ "address": {
+  "@type": "PostalAddress",
+  "addressLocality": "Buenos Aires",
+  "addressCountry": "AR"
+ },
+ "contactPoint": [
+  {
+   "@type": "ContactPoint",
+   "contactType": "customer support",
+   "url": "https://t.me/Novaok1",
+   "availableLanguage": "es",
+   "hoursAvailable": {
+    "@type": "OpeningHoursSpecification",
+    "opens": "14:00",
+    "closes": "22:00"
+   }
+  }
+ ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>
+// Aplica el tema guardado antes de pintar, para que no parpadee.
+try { var t = localStorage.getItem("tema"); if (t === "claro" || t === "oscuro") document.documentElement.dataset.theme = t === "claro" ? "light" : "dark"; } catch (e) {}
+</script>
+<style>
+/* Colores tomados de los logos: verde menta brillante sobre azul espacial, y el violeta/fucsia de galaxia. */
+:root{
+  --fondo:#f6f8f4; --fondo-2:#ffffff; --superficie:#ffffff; --linea:#dfe7da;
+  --tinta:#13203a; --tinta-suave:#4d5a70;
+  --verde:#3f9d2c; --verde-texto:#2f7a20; --verde-suave:#e6f5df; --verde-brillo:#a6ef8f;
+  --fucsia:#c2259c; --fucsia-texto:#a11a82; --fucsia-suave:#fbe3f4; --violeta:#6a3fd6;
+  --boton:#2f7a20; --boton-hover:#25631a; --boton-texto:#ffffff;
+  --cabecera:rgba(246,248,244,.9);
+  --portada:radial-gradient(1200px 500px at 85% -10%,#e2f7da 0%,transparent 60%),radial-gradient(900px 500px at -10% 110%,#f6def0 0%,transparent 55%),#f6f8f4;
+  --noche:#0d1628; --noche-texto:#e7eefc; --noche-suave:#b8c4dc;
+  --sombra:0 14px 34px rgba(19,32,58,.10);
+  --radio:22px;
+  --constelacion:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='300'%3E%3Cg fill='%233f9d2c' stroke='%233f9d2c' stroke-opacity='0.22' fill-opacity='0.48'%3E%3Cpath fill='none' stroke-dasharray='2 4' d='M30 50 L80 30 L130 60 L120 110 M130 60 L180 45'/%3E%3Cpath fill='none' stroke-dasharray='2 4' d='M270 200 L320 180 L350 220 L310 260 L270 200'/%3E%3Ccircle cx='30' cy='50' r='1.6'/%3E%3Ccircle cx='80' cy='30' r='2'/%3E%3Ccircle cx='130' cy='60' r='1.6'/%3E%3Ccircle cx='120' cy='110' r='1.3'/%3E%3Ccircle cx='180' cy='45' r='1.8'/%3E%3Ccircle cx='270' cy='200' r='1.8'/%3E%3Ccircle cx='320' cy='180' r='1.4'/%3E%3Ccircle cx='350' cy='220' r='2'/%3E%3Ccircle cx='310' cy='260' r='1.5'/%3E%3Ccircle cx='380' cy='60' r='1'/%3E%3Ccircle cx='220' cy='140' r='.9'/%3E%3Ccircle cx='60' cy='240' r='1.1'/%3E%3Ccircle cx='160' cy='220' r='.8'/%3E%3Ccircle cx='400' cy='280' r='.9'/%3E%3C/g%3E%3C/svg%3E");
+  --titulo:"Cinzel",Georgia,serif; --texto:"Nunito","Segoe UI",sans-serif;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --fondo:#0b1222; --fondo-2:#0f1830; --superficie:#121d36; --linea:#24314f;
+  --tinta:#eef3ff; --tinta-suave:#aab6cf;
+  --verde:#a6ef8f; --verde-texto:#b7f5a3; --verde-suave:#1a2d2a; --verde-brillo:#c9ffb6;
+  --fucsia:#ff6fd2; --fucsia-texto:#ff9ee2; --fucsia-suave:#2c1734; --violeta:#a98bff;
+  --boton:#a6ef8f; --boton-hover:#c3f9b1; --boton-texto:#0b1222;
+  --cabecera:rgba(11,18,34,.86);
+  --portada:radial-gradient(1000px 520px at 85% -10%,rgba(166,239,143,.16) 0%,transparent 60%),radial-gradient(900px 520px at -10% 110%,rgba(194,37,156,.20) 0%,transparent 55%),#0b1222;
+  --noche:#070d1a; --noche-texto:#eef3ff; --noche-suave:#aab6cf;
+  --sombra:0 16px 40px rgba(0,0,0,.35);
+  --constelacion:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='300'%3E%3Cg fill='%23a6ef8f' stroke='%23a6ef8f' stroke-opacity='0.28' fill-opacity='0.62'%3E%3Cpath fill='none' stroke-dasharray='2 4' d='M30 50 L80 30 L130 60 L120 110 M130 60 L180 45'/%3E%3Cpath fill='none' stroke-dasharray='2 4' d='M270 200 L320 180 L350 220 L310 260 L270 200'/%3E%3Ccircle cx='30' cy='50' r='1.6'/%3E%3Ccircle cx='80' cy='30' r='2'/%3E%3Ccircle cx='130' cy='60' r='1.6'/%3E%3Ccircle cx='120' cy='110' r='1.3'/%3E%3Ccircle cx='180' cy='45' r='1.8'/%3E%3Ccircle cx='270' cy='200' r='1.8'/%3E%3Ccircle cx='320' cy='180' r='1.4'/%3E%3Ccircle cx='350' cy='220' r='2'/%3E%3Ccircle cx='310' cy='260' r='1.5'/%3E%3Ccircle cx='380' cy='60' r='1'/%3E%3Ccircle cx='220' cy='140' r='.9'/%3E%3Ccircle cx='60' cy='240' r='1.1'/%3E%3Ccircle cx='160' cy='220' r='.8'/%3E%3Ccircle cx='400' cy='280' r='.9'/%3E%3C/g%3E%3C/svg%3E");
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --fondo:#0b1222; --fondo-2:#0f1830; --superficie:#121d36; --linea:#24314f;
+    --tinta:#eef3ff; --tinta-suave:#aab6cf;
+    --verde:#a6ef8f; --verde-texto:#b7f5a3; --verde-suave:#1a2d2a; --verde-brillo:#c9ffb6;
+    --fucsia:#ff6fd2; --fucsia-texto:#ff9ee2; --fucsia-suave:#2c1734; --violeta:#a98bff;
+    --boton:#a6ef8f; --boton-hover:#c3f9b1; --boton-texto:#0b1222;
+    --cabecera:rgba(11,18,34,.86);
+    --portada:radial-gradient(1000px 520px at 85% -10%,rgba(166,239,143,.16) 0%,transparent 60%),radial-gradient(900px 520px at -10% 110%,rgba(194,37,156,.20) 0%,transparent 55%),#0b1222;
+    --noche:#070d1a; --noche-texto:#eef3ff; --noche-suave:#aab6cf;
+    --sombra:0 16px 40px rgba(0,0,0,.35);
+  --constelacion:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='300'%3E%3Cg fill='%23a6ef8f' stroke='%23a6ef8f' stroke-opacity='0.28' fill-opacity='0.62'%3E%3Cpath fill='none' stroke-dasharray='2 4' d='M30 50 L80 30 L130 60 L120 110 M130 60 L180 45'/%3E%3Cpath fill='none' stroke-dasharray='2 4' d='M270 200 L320 180 L350 220 L310 260 L270 200'/%3E%3Ccircle cx='30' cy='50' r='1.6'/%3E%3Ccircle cx='80' cy='30' r='2'/%3E%3Ccircle cx='130' cy='60' r='1.6'/%3E%3Ccircle cx='120' cy='110' r='1.3'/%3E%3Ccircle cx='180' cy='45' r='1.8'/%3E%3Ccircle cx='270' cy='200' r='1.8'/%3E%3Ccircle cx='320' cy='180' r='1.4'/%3E%3Ccircle cx='350' cy='220' r='2'/%3E%3Ccircle cx='310' cy='260' r='1.5'/%3E%3Ccircle cx='380' cy='60' r='1'/%3E%3Ccircle cx='220' cy='140' r='.9'/%3E%3Ccircle cx='60' cy='240' r='1.1'/%3E%3Ccircle cx='160' cy='220' r='.8'/%3E%3Ccircle cx='400' cy='280' r='.9'/%3E%3C/g%3E%3C/svg%3E");
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:400 17px/1.55 var(--texto);padding-bottom:84px}
+h1,h2,h3{font-family:var(--titulo);line-height:1.15;margin:0;font-weight:700}
+p{margin:0}
+a{color:inherit}
+.envoltura{width:min(1080px,100%);margin:0 auto;padding:0 16px}
+
+.cabecera{position:sticky;top:0;z-index:20;background:var(--cabecera);backdrop-filter:blur(10px);border-bottom:1px solid var(--linea)}
+.cabecera .envoltura{display:flex;align-items:center;justify-content:space-between;height:62px;gap:10px}
+.logo{display:flex;align-items:center;gap:9px;font:700 19px/1 var(--titulo);text-decoration:none;letter-spacing:1px;white-space:nowrap}
+.logo img{width:36px;height:36px;flex:none;border-radius:50%;box-shadow:0 0 0 1px rgba(166,239,143,.35)}
+.emblema{display:block;width:150px;height:150px;margin:0 auto 18px;border-radius:50%;box-shadow:0 0 0 1px rgba(166,239,143,.4),0 0 40px rgba(166,239,143,.25)}
+.logo b{color:var(--verde-texto);font-weight:700}
+.navegacion{display:none;gap:22px;font-weight:700;font-size:15.5px}
+.navegacion a{text-decoration:none}
+.navegacion a:hover{color:var(--verde-texto)}
+.derecha{display:flex;align-items:center;gap:8px}
+.tema{width:44px;height:44px;border-radius:50%;border:1px solid var(--linea);background:var(--superficie);color:var(--tinta);display:grid;place-items:center;cursor:pointer;flex:none}
+.tema svg{width:21px;height:21px}
+.tema .sol{display:none}
+:root[data-theme="dark"] .tema .sol{display:block}
+:root[data-theme="dark"] .tema .luna{display:none}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .tema .sol{display:block}
+  :root:not([data-theme="light"]) .tema .luna{display:none}
+}
+
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:12px 24px;border-radius:999px;border:2px solid transparent;font:800 17px/1.2 var(--texto);text-decoration:none;cursor:pointer;text-align:center}
+.boton svg{width:21px;height:21px;flex:none}
+.boton-principal{background:var(--boton);color:var(--boton-texto);box-shadow:0 8px 22px rgba(63,157,44,.25)}
+.boton-principal:hover{background:var(--boton-hover)}
+.boton-secundario{background:transparent;border-color:var(--tinta-suave);color:var(--tinta)}
+.boton-secundario:hover{border-color:var(--tinta)}
+.boton-video{background:var(--fucsia);color:#fff;box-shadow:0 8px 22px rgba(194,37,156,.28)}
+.boton-video:hover{filter:brightness(1.08)}
+.boton-chico{min-height:44px;padding:8px 18px;font-size:15.5px;box-shadow:none}
+:focus-visible{outline:3px solid var(--violeta);outline-offset:3px}
+
+.portada{position:relative;overflow:hidden;background:var(--portada)}
+.estrellas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:var(--verde);opacity:.45}
+.estrellas line{stroke:currentColor;stroke-width:.6;stroke-dasharray:2 3}
+.estrellas circle{fill:currentColor}
+.cielo{background-image:var(--constelacion);background-size:420px 300px}
+.portada .envoltura{position:relative;display:grid;gap:36px;padding-top:40px;padding-bottom:50px}
+.sello{display:inline-block;border:1px solid var(--verde);color:var(--verde-texto);font-weight:800;font-size:13.5px;padding:5px 13px;border-radius:999px;margin-bottom:16px}
+.portada h1{font-size:clamp(34px,9vw,58px);letter-spacing:.5px}
+.portada h1 em{font-style:normal;color:var(--verde-texto)}
+.portada .bajada{font-size:19px;margin:16px 0 24px;max-width:33em;color:var(--tinta-suave)}
+.acciones{display:flex;flex-direction:column;gap:12px}
+
+.chat{background:var(--superficie);border:1px solid var(--linea);border-radius:28px;padding:18px;box-shadow:var(--sombra);max-width:400px;width:100%;justify-self:center;display:flex;flex-direction:column;gap:10px}
+.chat-cabecera{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--linea);font-weight:800}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--fucsia),var(--violeta));display:grid;place-items:center;flex:none}
+.avatar svg{width:22px;height:22px}
+.chat-cabecera small{display:block;font-weight:600;color:var(--verde-texto)}
+.globo{max-width:84%;padding:10px 14px;border-radius:18px;font-size:15.5px;line-height:1.35}
+.globo.entra{background:var(--fondo);border:1px solid var(--linea);align-self:flex-start;border-bottom-left-radius:5px}
+.globo.sale{background:var(--boton);color:var(--boton-texto);align-self:flex-end;border-bottom-right-radius:5px}
+.llamada{display:flex;align-items:center;gap:10px;background:var(--verde-suave);border-radius:16px;padding:10px 14px;font-weight:800;font-size:15px;color:var(--verde-texto)}
+.ondas{display:flex;gap:3px;align-items:center;height:20px;margin-left:auto}
+.ondas i{width:4px;border-radius:3px;background:currentColor}
+.ondas i:nth-child(1){height:8px}.ondas i:nth-child(2){height:18px}.ondas i:nth-child(3){height:12px}.ondas i:nth-child(4){height:20px}.ondas i:nth-child(5){height:9px}
+
+.seccion{padding:56px 0}
+.seccion h2{font-size:clamp(27px,6.6vw,40px);margin-bottom:10px}
+.intro{color:var(--tinta-suave);font-size:18px;margin-bottom:26px;max-width:38em}
+.grilla{display:grid;gap:14px}
+.tarjeta{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);padding:22px}
+.tarjeta h3{font-size:20px;margin-bottom:6px}
+.camino{list-style:none;margin:0;padding:0;display:grid;gap:26px;position:relative}
+.camino::before{content:"";position:absolute;left:25px;top:30px;bottom:30px;border-left:2px dashed var(--verde);opacity:.55}
+.camino li{position:relative;padding-left:74px;min-height:52px}
+.nodo{position:absolute;left:0;top:0;width:52px;height:52px;border-radius:50%;background:var(--superficie);border:2px solid var(--verde);color:var(--verde-texto);display:grid;place-items:center;box-shadow:0 0 0 6px var(--fondo),0 0 22px rgba(166,239,143,.35)}
+.nodo svg{width:24px;height:24px}
+.camino small{display:block;font-weight:800;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--verde-texto);margin-bottom:2px}
+.camino h3{font-size:20px;margin-bottom:4px}
+.camino p{color:var(--tinta-suave)}
+.icono{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:12px;background:var(--verde-suave);color:var(--verde-texto)}
+.icono svg{width:25px;height:25px}
+
+.opciones{background:var(--fondo-2)}
+.dos{display:grid;gap:16px}
+.opcion{position:relative;display:flex;flex-direction:column;background:var(--superficie);border:2px solid var(--linea);border-radius:26px;padding:24px 22px;box-shadow:var(--sombra)}
+.opcion.safe{border-color:var(--verde)}
+.opcion.video{border-color:var(--fucsia)}
+.etiqueta{align-self:flex-start;font:800 13px/1 var(--texto);letter-spacing:.6px;text-transform:uppercase;padding:7px 12px;border-radius:999px;margin-bottom:14px}
+.safe .etiqueta{background:var(--verde-suave);color:var(--verde-texto)}
+.video .etiqueta{background:var(--fucsia-suave);color:var(--fucsia-texto)}
+.opcion h3{font-size:24px;margin-bottom:8px}
+.opcion>p{color:var(--tinta-suave);margin-bottom:14px}
+.opcion ul{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:8px;font-weight:700}
+.opcion li{display:flex;gap:10px;align-items:flex-start}
+.opcion li svg{width:20px;height:20px;flex:none;margin-top:3px}
+.safe li svg{color:var(--verde-texto)}
+.video li svg{color:var(--fucsia-texto)}
+.opcion .boton{margin-top:auto;width:100%}
+.aclaracion{margin-top:16px;font-size:15px;font-weight:700;color:var(--tinta-suave)}
+
+.reglas{background:var(--noche) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='300'%3E%3Cg fill='%23a6ef8f' stroke='%23a6ef8f' stroke-opacity='0.28' fill-opacity='0.62'%3E%3Cpath fill='none' stroke-dasharray='2 4' d='M30 50 L80 30 L130 60 L120 110 M130 60 L180 45'/%3E%3Cpath fill='none' stroke-dasharray='2 4' d='M270 200 L320 180 L350 220 L310 260 L270 200'/%3E%3Ccircle cx='30' cy='50' r='1.6'/%3E%3Ccircle cx='80' cy='30' r='2'/%3E%3Ccircle cx='130' cy='60' r='1.6'/%3E%3Ccircle cx='120' cy='110' r='1.3'/%3E%3Ccircle cx='180' cy='45' r='1.8'/%3E%3Ccircle cx='270' cy='200' r='1.8'/%3E%3Ccircle cx='320' cy='180' r='1.4'/%3E%3Ccircle cx='350' cy='220' r='2'/%3E%3Ccircle cx='310' cy='260' r='1.5'/%3E%3Ccircle cx='380' cy='60' r='1'/%3E%3Ccircle cx='220' cy='140' r='.9'/%3E%3Ccircle cx='60' cy='240' r='1.1'/%3E%3Ccircle cx='160' cy='220' r='.8'/%3E%3Ccircle cx='400' cy='280' r='.9'/%3E%3C/g%3E%3C/svg%3E");background-size:420px 300px;color:var(--noche-texto)}
+.reglas .intro{color:var(--noche-suave)}
+.reglas ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.reglas li{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 18px}
+.reglas li svg{width:24px;height:24px;flex:none;margin-top:2px;color:#a6ef8f}
+.reglas li b{display:block;font-size:18px}
+.reglas li span{color:var(--noche-suave)}
+
+
+details{background:var(--superficie);border:1px solid var(--linea);border-radius:18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:800;padding:16px 44px 16px 18px;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:18px;top:11px;font:700 26px var(--texto);color:var(--verde-texto)}
+details[open] summary::after{content:"–"}
+details p{padding:0 18px 16px;color:var(--tinta-suave)}
+
+.cierre{background:var(--noche) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='300'%3E%3Cg fill='%23a6ef8f' stroke='%23a6ef8f' stroke-opacity='0.28' fill-opacity='0.62'%3E%3Cpath fill='none' stroke-dasharray='2 4' d='M30 50 L80 30 L130 60 L120 110 M130 60 L180 45'/%3E%3Cpath fill='none' stroke-dasharray='2 4' d='M270 200 L320 180 L350 220 L310 260 L270 200'/%3E%3Ccircle cx='30' cy='50' r='1.6'/%3E%3Ccircle cx='80' cy='30' r='2'/%3E%3Ccircle cx='130' cy='60' r='1.6'/%3E%3Ccircle cx='120' cy='110' r='1.3'/%3E%3Ccircle cx='180' cy='45' r='1.8'/%3E%3Ccircle cx='270' cy='200' r='1.8'/%3E%3Ccircle cx='320' cy='180' r='1.4'/%3E%3Ccircle cx='350' cy='220' r='2'/%3E%3Ccircle cx='310' cy='260' r='1.5'/%3E%3Ccircle cx='380' cy='60' r='1'/%3E%3Ccircle cx='220' cy='140' r='.9'/%3E%3Ccircle cx='60' cy='240' r='1.1'/%3E%3Ccircle cx='160' cy='220' r='.8'/%3E%3Ccircle cx='400' cy='280' r='.9'/%3E%3C/g%3E%3C/svg%3E");background-size:420px 300px;color:var(--noche-texto);text-align:center}
+.cierre .intro{color:var(--noche-suave);margin-inline:auto}
+.cierre .acciones{justify-content:center;max-width:620px;margin:0 auto}
+.cierre .boton-principal{background:#a6ef8f;color:#0b1222}
+.horario-atencion{margin:18px 0 0;font-weight:700;color:var(--noche-suave)}
+
+.pie{background:var(--noche);color:var(--noche-suave);padding:30px 0;font-size:15px;border-top:1px solid rgba(255,255,255,.08)}
+.pie .logo{color:var(--noche-texto);margin-bottom:10px}
+.pie .logo b{color:#a6ef8f}
+.pie p{margin-bottom:6px}
+.pie a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.pie details p{padding:0 16px 14px 34px;margin:0}
+.pie-enlaces{margin-top:14px;font-size:14px}
+.pie details{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;margin:14px 0 0;max-width:780px}
+.pie summary{color:var(--noche-texto);padding:12px 40px 12px 16px;font-size:15px}
+.pie summary::after{color:#a6ef8f;top:6px}
+.pie details ul{margin:0;padding:0 16px 14px 34px;display:grid;gap:8px;color:var(--noche-suave)}
+
+.barra-fija{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px;background:var(--cabecera);backdrop-filter:blur(10px);border-top:1px solid var(--linea)}
+.barra-fija .boton{width:100%}
+
+
+@media (max-width:380px){
+  .logo{font-size:16px;letter-spacing:.5px}
+  .cabecera .boton-chico{padding:8px 14px}
+}
+@media (min-width:760px){
+  body{padding-bottom:0}
+  .barra-fija{display:none}
+  .navegacion{display:flex}
+  .acciones{flex-direction:row}
+  .portada .envoltura{grid-template-columns:1.2fr .8fr;align-items:center;padding-top:66px;padding-bottom:76px}
+  .seccion{padding:78px 0}
+  .tres{grid-template-columns:repeat(3,1fr)}
+  .camino{grid-template-columns:repeat(3,1fr);gap:28px}
+  .camino::before{left:16%;right:16%;top:25px;bottom:auto;border-left:0;border-top:2px dashed var(--verde)}
+  .camino li{padding:72px 0 0;text-align:center}
+  .nodo{left:50%;transform:translateX(-50%)}
+  .dos{grid-template-columns:repeat(2,1fr)}
+  .reglas ul{grid-template-columns:repeat(3,1fr)}
+  .preguntas{max-width:780px}
+}
+</style>
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="envoltura">
+    <a class="logo" href="#inicio" aria-label="Supernovas, inicio">
+      <img src="img/logo-sn-72.webp" alt="" width="36" height="36">
+      <span>SUPER<b>NOVAS</b></span>
+    </a>
+    <nav class="navegacion" aria-label="Secciones">
+      <a href="#opciones">Opciones</a>
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#requisitos">Requisitos</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+    <div class="derecha">
+      <button class="tema" type="button" id="cambiar-tema" aria-label="Cambiar entre modo claro y oscuro">
+        <svg class="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a class="boton boton-principal boton-chico" href="#opciones">Unirme</a>
+    </div>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="portada">
+    <svg class="estrellas" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><line x1="250" y1="40" x2="290" y2="62"/><line x1="290" y1="62" x2="330" y2="50"/><line x1="330" y1="50" x2="360" y2="90"/><line x1="290" y1="62" x2="300" y2="105"/><line x1="30" y1="230" x2="70" y2="250"/><line x1="70" y1="250" x2="110" y2="235"/><circle cx="250" cy="40" r="1.6"/><circle cx="290" cy="62" r="2.1"/><circle cx="330" cy="50" r="1.5"/><circle cx="360" cy="90" r="1.8"/><circle cx="300" cy="105" r="1.3"/><circle cx="30" cy="230" r="1.5"/><circle cx="70" cy="250" r="1.9"/><circle cx="110" cy="235" r="1.4"/><circle cx="60" cy="40" r=".9"/><circle cx="150" cy="20" r=".8"/><circle cx="200" cy="150" r=".7"/><circle cx="380" cy="200" r="1"/><circle cx="170" cy="280" r=".8"/></svg>
+    <div class="envoltura">
+      <div>
+        <span class="sello">Mujeres mayores de 18 años</span>
+        <h1>Trabaja <em>desde tu celular</em></h1>
+        <p class="bajada">Trabaja desde donde estés, como parte de nuestra agencia. Tú eliges cómo: con <b>chat y llamadas de voz</b>, o con <b>videollamadas</b> en otra plataforma.</p>
+        <div class="acciones">
+          <a class="boton boton-principal" href="#opciones">Elegir mi opción</a>
+          <a class="boton boton-secundario" href="#como-funciona">Ver cómo funciona</a>
+        </div>
+      </div>
+      <div class="chat" aria-hidden="true">
+        <div class="chat-cabecera">
+          <span class="avatar"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg></span>
+          <span>Tu día en la app<small>Desde donde estés</small></span>
+        </div>
+        <div class="globo entra">¡Hola! ¿Cómo estuvo tu día?</div>
+        <div class="globo sale">¡Muy bien! Cuéntame del tuyo 😊</div>
+        <div class="globo entra">¿Hablamos un rato por llamada?</div>
+        <div class="llamada">Llamada de voz <span class="ondas"><i></i><i></i><i></i><i></i><i></i></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion opciones" id="opciones">
+    <div class="envoltura">
+      <h2>Elige tu opción</h2>
+      <p class="intro">Toca la que te interesa y te escribimos por Telegram para guiarte paso a paso.</p>
+      <div class="dos">
+        <article class="opcion safe">
+          <span class="etiqueta">Chat y llamadas</span>
+          <h3>Mensajes y llamadas de voz</h3>
+          <p>Conversas con usuarios por chat. Las llamadas son <b>solo de voz</b>, sin cámara, y son <b>opcionales</b>: las haces solo si quieres.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Mensajes de texto</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Llamadas solo de voz, sin cámara</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Las llamadas son opcionales</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>No compartes fotos ni videos</li>
+          </ul>
+          <a class="boton boton-principal ir-telegram" href="#opciones" data-opcion="safe"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.6c.2.7.4.9.9.9s.7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.6-1.1zM8.3 13.6l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4z"/></svg>Quiero chat y llamadas</a>
+        </article>
+        <article class="opcion video">
+          <span class="etiqueta">Videollamadas</span>
+          <h3>Videollamadas</h3>
+          <p>Trabajas en otra plataforma, con videollamadas. Es una opción distinta, con otras condiciones: te contamos todos los detalles por el chat.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Otra plataforma</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Tú pones tus límites</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Te acompañamos desde el inicio</li>
+          </ul>
+          <a class="boton boton-video ir-telegram" href="#opciones" data-opcion="video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.6c.2.7.4.9.9.9s.7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.6-1.1zM8.3 13.6l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4z"/></svg>Quiero videollamadas</a>
+        </article>
+      </div>
+      <p class="aclaracion">¿No sabes cuál elegir? Escríbenos por la opción de chat y llamadas y te contamos las dos.</p>
+    </div>
+  </section>
+
+  <section class="seccion cielo" id="como-funciona">
+    <div class="envoltura">
+      <h2>¿Cómo funciona?</h2>
+      <p class="intro">Tres pasos y ya estás trabajando con nosotros.</p>
+      <ol class="camino">
+        <li><span class="nodo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.2 7.3 7.3 2.2-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2z" fill="currentColor"/></svg></span><small>Paso 1</small><h3>Nos envías el mensaje</h3><p>Eliges tu opción y nos escribes por Telegram.</p></li>
+        <li><span class="nodo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.2 7.3 7.3 2.2-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2z" fill="currentColor"/></svg></span><small>Paso 2</small><h3>Te damos el alta</h3><p>Te guiamos por el chat hasta que quedes dada de alta en la agencia.</p></li>
+        <li><span class="nodo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.2 7.3 7.3 2.2-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2z" fill="currentColor"/></svg></span><small>Paso 3</small><h3>Te damos tu capacitación</h3><p>Te pasamos la fecha y el horario de tu capacitación.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="seccion reglas" id="requisitos">
+    <div class="envoltura">
+      <h2>Requisitos</h2>
+      <p class="intro">Esto es todo lo que necesitas para empezar, en cualquiera de las dos opciones.</p>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></svg><div><b>Ser mujer</b><span>Por ahora solo trabajamos con mujeres.</span></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>Ser mayor de 18 años</b><span>Es obligatorio en las dos opciones.</span></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>Entre 4 y 6 horas por día</b><span>Repartidas como quieras a lo largo del día.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="seccion opciones" id="preguntas">
+    <div class="envoltura preguntas">
+      <h2>Preguntas frecuentes</h2>
+      <p class="intro">Lo que más nos consultan antes de empezar.</p>
+      <details><summary>¿Tiene algún costo registrarme?</summary><p>No. Registrarte y unirte a la agencia es gratis, no te pedimos ningún pago.</p></details>
+      <details><summary>¿Qué diferencia hay entre las dos opciones?</summary><p>En una solo conversas por mensajes y llamadas de voz, sin cámara. En la otra trabajas con videollamadas en otra plataforma. Por el chat te contamos los detalles de cada una.</p></details>
+      <details><summary>¿Las llamadas son obligatorias?</summary><p>No. En la opción de chat y llamadas, las llamadas son solo de voz, sin cámara, y son opcionales: puedes trabajar solo con mensajes.</p></details>
+      <details><summary>¿Cuántas horas tengo que conectarme?</summary><p>Entre 4 y 6 horas por día, repartidas como quieras.</p></details>
+      <details><summary>¿Cómo retiro lo que gano?</summary><p>Retiras tus ganancias a través de plataformas de pago internacionales. Por el chat te explicamos cómo y la primera vez te ayudamos a configurarlo.</p></details>
+      <details><summary>¿Cuánto tarda el alta?</summary><p>Normalmente te damos el alta en menos de 24 horas desde que nos escribes y completamos tu registro.</p></details>
+    </div>
+  </section>
+
+  <section class="seccion cierre" id="registro">
+    <div class="envoltura">
+      <img class="emblema" src="img/logo-sn-300.webp" alt="" width="150" height="150" loading="lazy">
+      <h2>¿Quieres unirte? Escríbenos</h2>
+      <p class="intro">Te guiamos paso a paso por el chat, desde tu alta hasta tu capacitación. No necesitas tener nada preparado.</p>
+      <div class="acciones">
+        <a class="boton boton-principal ir-telegram" href="#opciones" data-opcion="safe"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.6c.2.7.4.9.9.9s.7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.6-1.1zM8.3 13.6l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4z"/></svg>Chat y llamadas</a>
+        <a class="boton boton-video ir-telegram" href="#opciones" data-opcion="video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.6c.2.7.4.9.9.9s.7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.6-1.1zM8.3 13.6l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4z"/></svg>Videollamadas</a>
+      </div>
+      <p class="horario-atencion">Atendemos de 14 a 22 hs (Argentina). ¿No tienes Telegram? Descárgalo gratis desde tu tienda de apps.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="envoltura">
+    <div class="logo"><img src="img/logo-sn-72.webp" alt="" width="36" height="36" loading="lazy"><span>SUPER<b>NOVAS</b></span></div>
+    <p>Agencia de reclutamiento. Solo mujeres mayores de 18 años.</p>
+    <details>
+      <summary>Aviso de privacidad</summary>
+      <ul>
+        <li><b>Esta página no guarda tus datos.</b> No tiene formularios ni te pide registrarte, y no usa cookies de publicidad ni de seguimiento. Solo recuerda en tu navegador si elegiste el modo claro u oscuro.</li>
+        <li><b>Al tocar un botón se abre Telegram.</b> Lo que nos escribas ahí también queda sujeto a las condiciones de Telegram.</li>
+        <li><b>Qué te pedimos por el chat:</b> los datos y capturas necesarios para darte de alta en la app, como tu ID de usuario. Los usamos solo para tu alta, tu capacitación y el seguimiento dentro de la agencia.</li>
+        <li><b>No vendemos tus datos.</b> Los guardamos en nuestra propia base de datos, en un servicio en la nube, y usamos una herramienta automática para leer las capturas. Solo los compartimos con la app donde trabajas cuando hace falta para tu alta.</li>
+        <li><b>Puedes pedir que los borremos</b> cuando quieras, escribiéndonos por el mismo chat de Telegram.</li>
+        <li>Este sitio es solo para mujeres mayores de 18 años.</li>
+      </ul>
+      <p><a href="/privacidad">Leer la política de privacidad completa</a></p>
+    </details>
+    <p class="pie-enlaces"><a href="/privacidad">Política de privacidad</a> · <a href="/terminos">Términos y condiciones</a></p>
+  </div>
+</footer>
+
+<div class="barra-fija" id="barra-fija"><a class="boton boton-principal" href="#opciones">Elegir mi opción</a></div>
+
+<script>
+// Cada opción abre un chat distinto de Telegram (usuario sin @) con su saludo.
+const TELEGRAM = {
+  safe:    { usuario: "Novaok1",      saludo: "Hola! Vengo de la web de Supernovas y quiero la opción de chat y llamadas." },
+  video:   { usuario: "Supernovasok", saludo: "Hola! Vengo de la web de Supernovas y quiero la opción de videollamadas." }
+};
+
+document.querySelectorAll(".ir-telegram").forEach(function (boton) {
+  const destino = TELEGRAM[boton.dataset.opcion];
+  if (!destino || !destino.usuario) return;
+  boton.href = "https://t.me/" + destino.usuario + "?text=" + encodeURIComponent(destino.saludo);
+  boton.target = "_blank";
+  boton.rel = "noopener";
+  // Cuenta el clic (sin datos personales) para ver cuántas eligen cada opción.
+  boton.addEventListener("click", function () {
+    try { navigator.sendBeacon("/v?o=" + boton.dataset.opcion); } catch (e) {}
+  });
+});
+
+// Modo claro / oscuro: arranca como el teléfono y recuerda lo que elijas.
+document.getElementById("cambiar-tema").addEventListener("click", function () {
+  const raiz = document.documentElement;
+  const oscuroAhora = raiz.dataset.theme ? raiz.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  raiz.dataset.theme = oscuroAhora ? "light" : "dark";
+  try { localStorage.setItem("tema", oscuroAhora ? "claro" : "oscuro"); } catch (e) {}
+});
+
+// En el celular, la barra fija se esconde cuando ya se ven botones para unirse.
+const barra = document.getElementById("barra-fija");
+const aLaVista = new Set();
+const observador = new IntersectionObserver(function (entradas) {
+  entradas.forEach(function (entrada) {
+    if (entrada.isIntersecting) aLaVista.add(entrada.target);
+    else aLaVista.delete(entrada.target);
+  });
+  barra.style.display = aLaVista.size ? "none" : "";
+});
+observador.observe(document.querySelector(".portada .acciones"));
+observador.observe(document.querySelector("#opciones .dos"));
+observador.observe(document.getElementById("registro"));
+</script>
+</body>
+</html>

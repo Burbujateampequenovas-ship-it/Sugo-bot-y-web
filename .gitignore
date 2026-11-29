@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.env
+credenciales-google.json
+.claude/
+
+# Web: usuarios y clave de sesión para probar en tu PC (en Railway van como variables)
+web/usuarios.local.json
+web/.secreto.local
+web/clave-temporal.local.txt
+web/credenciales-google.local.json
+web/usuarios.produccion.local.json
+web/datos.local.sqlite
+.pytest_cache/

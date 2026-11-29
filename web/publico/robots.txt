@@ -1,0 +1,7 @@
+# Supernovas
+User-agent: *
+Disallow: /admin
+Disallow: /consultas
+Allow: /
+
+Sitemap: https://agenciasupernovas.com/sitemap.xml

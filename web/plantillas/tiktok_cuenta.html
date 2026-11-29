@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block titulo %}{{ ('@' ~ cuenta.usuario) if cuenta else 'Nueva cuenta' }} · TikTok{% endblock %}
+{% block estilos %}
+{% include "_estilos_tiktok.html" %}
+.contenido{max-width:980px}
+.volver{display:inline-block;margin-bottom:10px}
+.formulario{display:grid;grid-template-columns:1fr;gap:12px}
+.formulario label,.formulario .etiqueta{display:block;font-weight:800;font-size:13.5px;margin-bottom:4px}
+.formulario input:not([type=checkbox]),.formulario select,.formulario textarea{width:100%;min-height:44px;border:1px solid var(--linea);border-radius:12px;background:var(--superficie-2);padding:9px 12px}
+.formulario textarea{min-height:84px;resize:vertical;font:inherit}
+.formulario input:focus,.formulario select:focus,.formulario textarea:focus{border-color:var(--verde);outline:none}
+.formulario small{display:block;color:var(--tinta-suave);font-size:12.5px;margin-top:3px}
+.formulario .ancho{grid-column:1/-1}
+.formulario .casillas{display:flex;gap:18px;flex-wrap:wrap;min-height:44px;align-items:center}
+.pie{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+@media (min-width:720px){.formulario{grid-template-columns:repeat(3,minmax(0,1fr))}.formulario.dos-col{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.restriccion{border-top:1px solid var(--linea);padding:12px 0}
+.restriccion:first-of-type{border-top:0}
+.restriccion .linea{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
+.restriccion .fecha{font-weight:800;font-variant-numeric:tabular-nums}
+.restriccion .motivo{font-weight:700}
+.restriccion details{margin-top:6px}
+.restriccion summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--tinta-suave);display:inline-block}
+.restriccion details[open] summary{margin-bottom:10px}
+.restriccion .texto-notas{margin:4px 0 0}
+.nueva-restriccion{border:1px dashed var(--linea);border-radius:14px;padding:14px;margin-top:14px}
+.nueva-restriccion h3{font:800 15px var(--texto);margin:0 0 10px}
+.datos-cuenta{color:var(--tinta-suave);font-size:13px;margin:0}
+{% endblock %}
+{% macro campos_restriccion(r, sufijo) %}
+  <div><label for="fecha-{{ sufijo }}">Fecha</label>
+    <input id="fecha-{{ sufijo }}" type="date" name="fecha" required max="{{ hoy }}" value="{{ r.fecha or hoy }}"></div>
+  <div><label for="origen-{{ sufijo }}">Origen</label>
+    <select id="origen-{{ sufijo }}" name="origen" required>
+      {% for k, v in it.ORIGENES.items() %}<option value="{{ k }}" {{ 'selected' if r.origen == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div><label for="apelacion-{{ sufijo }}">Apelación</label>
+    <select id="apelacion-{{ sufijo }}" name="apelacion" required>
+      {% for k, v in it.APELACIONES.items() %}<option value="{{ k }}" {{ 'selected' if (r.apelacion or 'sin_apelar') == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="ancho"><label for="motivo-{{ sufijo }}">Motivo</label>
+    <input id="motivo-{{ sufijo }}" name="motivo" required maxlength="120" list="motivos" value="{{ r.motivo or '' }}" placeholder="Elegí uno de la lista o escribí el que puso TikTok"></div>
+  <div class="ancho"><label for="aprendizaje-{{ sufijo }}">Qué aprendimos (opcional)</label>
+    <textarea id="aprendizaje-{{ sufijo }}" name="aprendizaje" maxlength="2000" placeholder="Ej.: no mostrar el link de Telegram en pantalla durante el LIVE">{{ r.aprendizaje or '' }}</textarea></div>
+{% endmacro %}
+{% block cuerpo %}
+{% include "_barra.html" %}
+<main class="contenido">
+  <a class="enlace volver" href="/admin/tiktok">← Todas las cuentas</a>
+  {% for tipo, texto in get_flashed_messages(with_categories=true) %}
+  <p class="mensaje mensaje-{{ tipo }}" role="{{ 'alert' if tipo == 'error' else 'status' }}">{{ texto }}</p>
+  {% endfor %}
+  {% if error %}<p class="mensaje mensaje-error" role="alert">{{ error }}</p>{% endif %}
+  <div class="titulo-seccion">
+    <h1>{{ ('@' ~ cuenta.usuario) if cuenta else 'Nueva cuenta de TikTok' }}</h1>
+    {% if cuenta %}<p class="datos-cuenta">Última modificación: {{ cuenta.actualizado_por or '—' }}</p>{% endif %}
+  </div>
+
+  <section class="caja">
+    <h2>Ficha de la cuenta</h2>
+    <p class="sub">No guardes contraseñas acá: para eso usá un administrador de contraseñas.</p>
+    <form class="formulario dos-col" method="post" action="/admin/tiktok/cuenta" autocomplete="off">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      {% if cuenta %}<input type="hidden" name="id" value="{{ cuenta.id }}">{% endif %}
+      <div><label for="usuario">Usuario</label>
+        <input id="usuario" name="usuario" required maxlength="60" autocapitalize="none" spellcheck="false" value="{{ f.usuario or '' }}" placeholder="@usuario"></div>
+      <div><label for="estado">Estado</label>
+        <select id="estado" name="estado" required>
+          {% for k, v in it.ESTADOS.items() %}<option value="{{ k }}" {{ 'selected' if f.estado == k }}>{{ v }}</option>{% endfor %}</select></div>
+      <div class="ancho"><span class="etiqueta">Bloqueos</span>
+        <div class="casillas">
+          <label class="casilla"><input type="checkbox" name="live_bloqueado" value="si" {{ 'checked' if f.live_bloqueado in (true, 'si') }}> LIVE bloqueado</label>
+          <label class="casilla"><input type="checkbox" name="mensajes_bloqueados" value="si" {{ 'checked' if f.mensajes_bloqueados in (true, 'si') }}> Mensajes bloqueados</label>
+        </div></div>
+      <div><label for="titular">Titular</label>
+        <input id="titular" name="titular" maxlength="80" value="{{ f.titular or '' }}" placeholder="A nombre de quién está">
+        <small>Quién la maneja o a nombre de quién está.</small></div>
+      <div><label for="dispositivos">Dispositivos conectados</label>
+        <input id="dispositivos" name="dispositivos" maxlength="200" value="{{ f.dispositivos or '' }}" placeholder="Ej.: Samsung A54 de Nova, iPhone de la oficina">
+        <small>En qué celulares o compus está abierta.</small></div>
+      <div class="ancho"><label for="observaciones">Observaciones</label>
+        <textarea id="observaciones" name="observaciones" maxlength="2000">{{ f.observaciones or '' }}</textarea></div>
+      <div class="ancho pie">
+        <button class="boton boton-principal" type="submit">{{ 'Guardar cambios' if cuenta else 'Agregar cuenta' }}</button>
+      </div>
+    </form>
+    {% if cuenta %}
+    <form method="post" action="/admin/tiktok/cuenta/borrar" style="margin-top:12px;text-align:right"
+          data-confirmar="¿Borrar la cuenta @{{ cuenta.usuario }} y sus {{ restricciones|length }} restricciones? No se puede deshacer.">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <input type="hidden" name="id" value="{{ cuenta.id }}">
+      <button class="chico peligro" type="submit">Borrar cuenta</button>
+    </form>
+    {% endif %}
+  </section>
+
+  {% if cuenta %}
+  <section class="caja" id="restricciones">
+    <h2>Restricciones ({{ restricciones|length }})</h2>
+    <p class="sub">Cada aviso, bloqueo o infracción que recibió la cuenta, y cómo terminó la apelación.</p>
+    {% for r in restricciones %}
+    {% set editando = fr and fr.id == (r.id|string) %}
+    <div class="restriccion">
+      <div class="linea">
+        <span class="fecha">{{ it.fecha_corta(r.fecha) }}</span>
+        <span class="motivo">{{ r.motivo }}</span>
+        <span class="marca t-tipo">{{ it.ORIGENES.get(r.origen, r.origen) }}</span>
+        <span class="marca a-{{ r.apelacion }}">{{ it.APELACIONES.get(r.apelacion, r.apelacion) }}</span>
+      </div>
+      {% if r.aprendizaje %}<p class="texto-notas">{{ r.aprendizaje }}</p>{% endif %}
+      <details {{ 'open' if editando }}>
+        <summary>Editar</summary>
+        <form class="formulario" method="post" action="/admin/tiktok/restriccion" autocomplete="off">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <input type="hidden" name="cuenta" value="{{ cuenta.id }}">
+          <input type="hidden" name="id" value="{{ r.id }}">
+          {{ campos_restriccion(fr if editando else r, r.id) }}
+          <div class="ancho pie"><button class="boton boton-principal" type="submit">Guardar</button></div>
+        </form>
+        <form method="post" action="/admin/tiktok/restriccion/borrar" style="margin-top:8px;text-align:right" data-confirmar="¿Borrar esta restricción?">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <input type="hidden" name="cuenta" value="{{ cuenta.id }}">
+          <input type="hidden" name="id" value="{{ r.id }}">
+          <button class="chico peligro" type="submit">Borrar restricción</button>
+        </form>
+      </details>
+    </div>
+    {% else %}
+    <p class="vacio-chico secundario">Esta cuenta no tiene restricciones cargadas.</p>
+    {% endfor %}
+
+    <div class="nueva-restriccion">
+      <h3>Agregar restricción</h3>
+      <form class="formulario" method="post" action="/admin/tiktok/restriccion" autocomplete="off">
+        <input type="hidden" name="csrf" value="{{ csrf() }}">
+        <input type="hidden" name="cuenta" value="{{ cuenta.id }}">
+        {{ campos_restriccion(fr if (fr and not fr.id) else {}, 'nueva') }}
+        <div class="ancho pie"><button class="boton boton-principal" type="submit">Agregar restricción</button></div>
+      </form>
+    </div>
+    <datalist id="motivos">{% for m in it.MOTIVOS %}<option value="{{ m }}">{% endfor %}</datalist>
+  </section>
+  {% else %}
+  <p class="secundario">Las restricciones se cargan después de guardar la cuenta.</p>
+  {% endif %}
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("submit", function (e) {
+  var texto = e.target.dataset.confirmar;
+  if (texto && !confirm(texto)) e.preventDefault();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,88 @@
+<div class="titulo-seccion">
+  <div class="meses">
+    <a class="mes-boton" href="/admin/objetivo?mes={{ v.anterior }}" aria-label="Mes anterior ({{ v.nombre_anterior }})">‹</a>
+    <h1>Objetivo de {{ o.nombre_mes }}</h1>
+    {% if v.siguiente %}<a class="mes-boton" href="/admin/objetivo?mes={{ v.siguiente }}" aria-label="Mes siguiente ({{ v.nombre_siguiente }})">›</a>{% endif %}
+  </div>
+  {% if not v.es_actual %}<p><a class="actualizar" href="/admin/objetivo">Ir al mes actual</a></p>{% endif %}
+</div>
+
+<div id="resumen">
+{% include "_objetivo_resumen.html" %}
+</div>
+
+<div class="columnas">
+  <section class="caja">
+    {% set sel = o.dias[o.dia_sugerido - 1] %}
+    <h2>Diamantes del día</h2>
+    <form class="editor-dia" id="editor-dia" method="post" action="/admin/objetivo/dia">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <input type="hidden" name="mes" value="{{ o.mes }}">
+      <input type="hidden" name="dia" id="editor-numero" value="{{ sel.dia }}">
+      <label for="editor-valor" id="editor-etiqueta">{{ 'Hoy · ' if sel.es_hoy }}{{ sel.etiqueta }}</label>
+      <div class="editor-fila">
+        <input id="editor-valor" name="puntos" inputmode="numeric" autocomplete="off" value="{{ sel.puntos|miles }}" placeholder="0">
+        <button class="boton boton-principal" type="submit">Guardar</button>
+      </div>
+      <span class="diferencia" id="editor-dif"></span>
+    </form>
+    <div id="calendario">
+    {% include "_objetivo_calendario.html" %}
+    </div>
+  </section>
+
+  <div>
+    <section class="caja">
+      <h2>Gastos del mes</h2>
+      <p class="nota">Podés sumar varios montos con + (ej. 80+240+150). Los gastos en pesos se pasan a dólares solos.</p>
+      <div class="gastos">
+        {% for g in o.gastos %}
+        <form class="gasto" method="post" action="/admin/objetivo/gasto" data-id="{{ g.id }}">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <input type="hidden" name="mes" value="{{ o.mes }}">
+          <input type="hidden" name="id" value="{{ g.id }}">
+          <input class="concepto" name="concepto" value="{{ g.concepto }}" placeholder="Concepto" aria-label="Concepto" maxlength="60">
+          <input class="monto {{ '' if g.valido else 'invalido' }}" name="monto" value="{{ g.monto }}" placeholder="0" aria-label="Monto de {{ g.concepto }}" inputmode="decimal" autocomplete="off">
+          <select name="moneda" aria-label="Moneda de {{ g.concepto }}">
+            <option value="USD" {{ 'selected' if g.moneda == 'USD' }}>US$</option>
+            <option value="ARS" {{ 'selected' if g.moneda == 'ARS' }}>$</option>
+          </select>
+          <button class="borrar" type="button" data-borrar="{{ g.id }}" aria-label="Borrar {{ g.concepto or 'gasto' }}" title="Borrar">×</button>
+        </form>
+        {% endfor %}
+      </div>
+      <div class="pie-gastos">
+        <form method="post" action="/admin/objetivo/gasto/nuevo" id="agregar-gasto">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <input type="hidden" name="mes" value="{{ o.mes }}">
+          <button class="chico" type="submit">+ Agregar gasto</button>
+        </form>
+        <span id="gastos-total">Total: <b>US$ {{ o.gastos_usd|miles }}</b> · $ {{ o.gastos_ars|miles }}</span>
+      </div>
+    </section>
+
+    <details class="caja config" {{ 'open' if not (o.principal and o.principal.meta) }}>
+      <summary><h2>Configuración del mes</h2><span>objetivos, bonos, comisión y dólar</span></summary>
+      <form method="post" action="/admin/objetivo/config" id="form-config">
+        <input type="hidden" name="csrf" value="{{ csrf() }}">
+        <input type="hidden" name="mes" value="{{ o.mes }}">
+        <div class="grilla-niveles">
+          <span>Nombre</span><span>Meta (diamantes)</span><span>Bono (diamantes)</span>
+          {% for n in o.config.niveles + [{"nombre": "", "meta": 0, "bono": 0}] %}
+          <input name="nivel_nombre" value="{{ n.nombre }}" placeholder="{{ 'Nuevo objetivo' if loop.last else '' }}" aria-label="Nombre del objetivo {{ loop.index }}">
+          <input name="nivel_meta" value="{{ n.meta|miles if n.meta else '' }}" inputmode="numeric" aria-label="Meta del objetivo {{ loop.index }}">
+          <input name="nivel_bono" value="{{ n.bono|miles if n.bono else '' }}" inputmode="numeric" aria-label="Bono del objetivo {{ loop.index }}">
+          {% endfor %}
+        </div>
+        <p class="nota">Para sacar un objetivo, borrale el nombre y la meta. La última fila es para sumar uno nuevo.</p>
+        <div class="grilla-config">
+          <label>Comisión (%)<input name="comision" value="{{ '%g'|format(o.config.comision) }}" inputmode="decimal"></label>
+          <label>Diamantes por dólar<input name="puntos_por_usd" value="{{ o.config.puntos_por_usd|miles }}" inputmode="numeric"></label>
+          <label>Dólar ($)<input name="dolar" value="{{ o.config.dolar|miles }}" inputmode="decimal"></label>
+        </div>
+        <button class="boton boton-principal" type="submit">Guardar configuración</button>
+        <p class="nota">Cada mes nuevo arranca con esta configuración y los mismos conceptos de gastos (sin montos).</p>
+      </form>
+    </details>
+  </div>
+</div>

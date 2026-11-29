@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% block titulo %}Altas{% endblock %}
+{% block estilos %}
+{% include "_estilos_panel.html" %}
+.ver-ficha{display:block;background:none;border:0;padding:3px 0 0;color:var(--verde);font:800 12.5px var(--texto);text-decoration:underline;cursor:pointer}
+@media (max-width:820px){.ver-ficha{padding:10px 0;margin-bottom:-6px}}  /* más fácil de tocar con el dedo */
+/* Celular: cada alta es una tarjeta compacta. Nombre arriba (con el n.º de fila en la esquina),
+   después ID | Estado y Alta | Acciones en dos columnas, y lo largo (observaciones, mensaje) a lo ancho. */
+@media (max-width:820px){
+  #filas tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:relative;padding:6px 2px 8px}
+  #filas td{grid-column:1/-1}
+  #filas td[data-col="Fila"]{position:absolute;top:12px;right:12px;padding:0;font-size:12.5px;font-weight:700;color:var(--tinta-suave)}
+  #filas td[data-col="Fila"]::before{content:"Fila";font-size:11px}
+  #filas td.nombre{padding-right:70px}
+  #filas td:is([data-col="ID Sugo"],[data-col="Estado"],[data-col="Alta"],[data-col="Acciones"]){grid-column:auto;display:block}
+  #filas td:is([data-col="ID Sugo"],[data-col="Estado"],[data-col="Alta"],[data-col="Acciones"])::before{display:block;margin-bottom:3px;font-size:11.5px}
+  #filas td[data-col="Obs."],#filas td[data-col="Mensaje del bot"]{display:block}
+  #filas td[data-col="Obs."]::before,#filas td[data-col="Mensaje del bot"]::before{display:block;margin-bottom:2px;font-size:11.5px}
+  #filas td.acciones{text-align:left}
+  #filas td[data-col="Alta"]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+  #filas td[data-col="Alta"]::before{flex-basis:100%;margin-bottom:0}
+  #filas .ya-dada{margin-left:0}
+  #filas td[data-col="Mensaje del bot"]{order:1}   /* después de Alta | Acciones, así esas dos quedan juntas */
+  #filas td[data-vacio]{display:none}
+}
+dialog#ficha{width:min(1040px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:1px solid var(--linea);border-radius:18px;background:var(--superficie);color:var(--tinta);padding:0;box-shadow:var(--sombra)}
+dialog#ficha::backdrop{background:rgba(5,10,22,.72)}
+#ficha form{display:flex;flex-direction:column;max-height:calc(100dvh - 26px)}
+.ficha-cabeza{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:1px solid var(--linea)}
+.ficha-cabeza h2{font-size:20px}
+.ficha-cabeza small{display:block;color:var(--tinta-suave);font-size:13.5px;margin-top:4px;overflow-wrap:anywhere}
+.ficha-cerrar{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--linea);background:transparent;color:var(--tinta);font:800 18px/1 var(--texto);cursor:pointer}
+.ficha-cuerpo{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:16px 18px;overflow-y:auto}
+.ficha-capturas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.ficha-capturas figure{margin:0}
+.ficha-capturas figcaption{font-weight:800;font-size:13px;color:var(--tinta-suave);margin-bottom:5px}
+.ficha-marco{display:grid;place-items:center;min-height:240px;border:1px solid var(--linea);border-radius:12px;background:var(--superficie-2);overflow:hidden}
+.ficha-marco a{display:block;width:100%}
+.ficha-marco img{display:block;width:100%;max-height:440px;object-fit:contain}
+.ficha-marco p{margin:0;padding:14px;text-align:center;color:var(--tinta-suave);font-size:13px}
+.ficha-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-content:start}
+.ficha-campos label{display:block;font-weight:800;font-size:12.5px;color:var(--tinta-suave)}
+.ficha-campos .ancho{grid-column:1/-1}
+.ficha-campos input,.ficha-campos select,.ficha-campos textarea{display:block;width:100%;min-height:40px;margin-top:4px;border:1px solid var(--linea);border-radius:10px;background:var(--superficie-2);padding:7px 10px;font:600 14.5px var(--texto);color:var(--tinta)}
+.ficha-campos textarea{min-height:70px;resize:vertical}
+.ficha-campos :is(input,select,textarea):focus{border-color:var(--verde);outline:none}
+.ficha-error{margin:0 18px 10px}
+.ficha-pie{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--linea)}
+@media (min-width:860px){.ficha-cuerpo{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+@media (max-width:520px){.ficha-campos{grid-template-columns:minmax(0,1fr)}.ficha-marco{min-height:170px}}
+{% endblock %}
+{% block cuerpo %}
+{% include "_barra.html" %}
+
+<main class="contenido">
+  {% if origen == "ejemplo" %}
+  <p class="aviso">Datos de ejemplo: no hay credenciales de Google en esta PC, así que no se lee la planilla real.</p>
+  {% else %}
+  <p class="aviso">⚠️ Datos reales: tildar "Alta" hace que el bot le mande de verdad el mensaje de alta y la capacitación.</p>
+  {% endif %}
+  {% if error %}<p class="mensaje mensaje-error" role="alert">{{ error }}</p>{% endif %}
+  {% for categoria, texto in mensajes %}<p class="mensaje mensaje-{{ categoria }}" role="status">{{ texto }}</p>{% endfor %}
+
+  <div class="titulo-seccion">
+    <h1>Altas</h1>
+    <p>Hola, {{ usuario }} · Se actualiza sola · Última: <span id="actualizado">{{ actualizado }}</span></p>
+  </div>
+
+  <div class="tarjetas" role="group" aria-label="Filtrar por estado">
+    <button class="tarjeta" type="button" data-filtro="hoy" aria-pressed="false"><span>Nuevas hoy</span><b data-num="hoy">{{ resumen.hoy }}</b></button>
+    <button class="tarjeta" type="button" data-filtro="ok" aria-pressed="false"><span>OK sin alta</span><b data-num="ok">{{ resumen.ok }}</b></button>
+    <button class="tarjeta" type="button" data-filtro="revisar" aria-pressed="false"><span>Para revisar</span><b data-num="revisar">{{ resumen.revisar }}</b></button>
+    <button class="tarjeta" type="button" data-filtro="incompleto" aria-pressed="false"><span>Incompletas</span><b data-num="incompletas">{{ resumen.incompletas }}</b></button>
+    <button class="tarjeta" type="button" data-filtro="alta" aria-pressed="false"><span>Alta dada</span><b data-num="altas">{{ resumen.altas }}</b></button>
+  </div>
+
+  {% if pendientes_mes_anterior and origen == "planilla" %}
+  <form class="masivo" method="post" action="/admin/ya-dada"
+        data-confirmar-envio="¿Marcar las {{ pendientes_mes_anterior }} filas OK sin alta de «{{ archivo_anterior }}» como ya dadas? No se le manda ningún mensaje a nadie.">
+    <span>Hay {{ pendientes_mes_anterior }} filas OK del mes pasado sin alta marcada. Si ya las diste, marcalas sin mandar mensajes:</span>
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <input type="hidden" name="todas" value="mes-anterior">
+    <button type="submit">Marcar todas como ya dadas</button>
+  </form>
+  {% endif %}
+
+  <div class="herramientas">
+    <input class="buscar" id="buscar" type="search" placeholder="Buscar por nombre, usuario o ID de Sugo" aria-label="Buscar">
+    <button class="orden" type="button" id="orden" aria-label="Cambiar el orden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+      <span id="orden-texto">Más nuevas primero</span>
+    </button>
+    <button class="orden ver-descartadas" type="button" data-filtro="descartada" aria-pressed="false">
+      Descartadas <b data-num="descartadas">{{ resumen.descartadas }}</b>
+    </button>
+    <span class="cantidad" id="cantidad"></span>
+  </div>
+
+  <nav class="paginado paginado-arriba" aria-label="Páginas" hidden>
+    <button type="button" data-pagina="-1">← Anterior</button>
+    <span data-texto-pagina></span>
+    <button type="button" data-pagina="1">Siguiente →</button>
+  </nav>
+
+  <div class="tabla-caja">
+    <table>
+      <colgroup><col style="width:54px"><col style="width:22%"><col style="width:112px"><col style="width:118px">
+        <col><col style="width:150px"><col style="width:21%"><col style="width:96px"></colgroup>
+      <thead>
+        <tr><th>Fila</th><th>Persona</th><th>ID Sugo</th><th>Estado</th><th>Observación</th><th>Alta</th><th>Mensaje del bot</th><th></th></tr>
+      </thead>
+      <tbody id="filas">
+      {{ html|safe }}
+      </tbody>
+    </table>
+    <p class="vacio" id="vacio" hidden>No hay filas con ese filtro.</p>
+  </div>
+  <nav class="paginado" aria-label="Páginas" hidden>
+    <button type="button" data-pagina="-1">← Anterior</button>
+    <span data-texto-pagina></span>
+    <button type="button" data-pagina="1">Siguiente →</button>
+  </nav>
+<p class="aviso-flotante mensaje" id="aviso-flotante" role="status" hidden></p>
+<dialog id="ficha" aria-labelledby="ficha-titulo">
+  <form id="ficha-form" method="post" action="/admin/fila">
+    <div class="ficha-cabeza">
+      <div><h2 id="ficha-titulo"></h2><small id="ficha-detalle"></small></div>
+      <button class="ficha-cerrar" type="button" id="ficha-cerrar" aria-label="Cerrar">×</button>
+    </div>
+    <div class="ficha-cuerpo">
+      <div class="ficha-capturas">
+        <figure><figcaption>Perfil</figcaption><div class="ficha-marco" data-captura="perfil"></div></figure>
+        <figure><figcaption>Mi Agencia</figcaption><div class="ficha-marco" data-captura="agencia"></div></figure>
+      </div>
+      <div class="ficha-campos">
+        <input type="hidden" name="csrf" value="{{ csrf() }}">
+        <input type="hidden" name="archivo">
+        <input type="hidden" name="fila">
+        <input type="hidden" name="id_telegram">
+        <input type="hidden" name="original">
+        {% for c in campos_ficha %}
+        <label class="{{ 'ancho' if c.startswith('Obs.') }}">{{ c }}
+          {% if c == 'Estado' %}<select name="{{ c }}">{% for e in estados %}<option>{{ e }}</option>{% endfor %}</select>
+          {% elif c.startswith('Obs.') %}<textarea name="{{ c }}" maxlength="500"></textarea>
+          {% else %}<input name="{{ c }}" maxlength="500" autocomplete="off">{% endif %}
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    <p class="mensaje mensaje-error ficha-error" id="ficha-error" role="alert" hidden></p>
+    <div class="ficha-pie">
+      <button class="boton boton-borde" type="button" id="ficha-cancelar">Cancelar</button>
+      <button class="boton boton-principal" type="submit" id="ficha-guardar">Guardar cambios</button>
+    </div>
+  </form>
+</dialog>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+// Acciones (casilla, "Ya la di", marcar todas): se mandan sin recargar la página,
+// así no se pierden los filtros ni la búsqueda. Después se trae la tabla actualizada.
+var enviando = false;
+var avisoFlotante = document.getElementById("aviso-flotante");
+var temporizadorAviso = null;
+function avisar(texto, ok) {
+  avisoFlotante.textContent = texto;
+  avisoFlotante.className = "aviso-flotante mensaje " + (ok ? "mensaje-ok" : "mensaje-error");
+  avisoFlotante.hidden = false;
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso = setTimeout(function () { avisoFlotante.hidden = true; }, ok ? 4000 : 8000);
+}
+function mandar(form, alTerminarMal) {
+  enviando = true;
+  var fila = form.closest("tr");
+  if (fila) fila.classList.add("ocupado");
+  fetch(form.action, {method: "POST", body: new FormData(form), credentials: "same-origin",
+                      headers: {"X-Pedido": "fetch", "Accept": "application/json"}})
+    .then(function (r) {
+      if (r.redirected) { location.href = r.url; return null; }  // se cerró la sesión
+      return r.json();
+    })
+    .then(function (d) {
+      if (!d) return;
+      avisar(d.mensaje, d.ok);
+      if (!d.ok && alTerminarMal) alTerminarMal();
+    })
+    .catch(function () { avisar("No hubo conexión. Probá de nuevo.", false); if (alTerminarMal) alTerminarMal(); })
+    .then(function () {
+      if (fila) fila.classList.remove("ocupado");
+      enviando = false;
+      refrescar(true);
+    });
+}
+// Casilla "Alta": al tildarla (o destildarla) se guarda sola. Solo pregunta si el estado tiene algún problema.
+document.addEventListener("change", function (e) {
+  var casilla = e.target.closest ? e.target.closest("[data-casilla-alta]") : null;
+  if (!casilla) return;
+  var form = casilla.closest("form");
+  if (form.dataset.confirmar && !confirm(form.dataset.confirmar)) { casilla.checked = !casilla.checked; return; }
+  mandar(form, function () { casilla.checked = !casilla.checked; });
+});
+// "Ya la di" y "Marcar todas": lo mismo, sin recargar.
+document.addEventListener("submit", function (e) {
+  var form = e.target;
+  if (!form.matches(".ya-dada, .masivo, .descartar-alta, .restaurar-alta")) return;
+  e.preventDefault();
+  if (form.dataset.confirmarEnvio && !confirm(form.dataset.confirmarEnvio)) return;
+  if (form.classList.contains("masivo")) form.hidden = true;
+  mandar(form);
+});
+
+// Ficha de cada fila: las capturas y la corrección de datos.
+var ficha = document.getElementById("ficha"), fichaForm = document.getElementById("ficha-form");
+// El aviso flotante quedaría detrás de la ventana: los errores se muestran adentro.
+function fichaError(t) { var p = document.getElementById("ficha-error"); p.textContent = t; p.hidden = !t; }
+function ponerCaptura(tipo, idTelegram, hay) {
+  var marco = ficha.querySelector('[data-captura="' + tipo + '"]');
+  marco.textContent = "";
+  function nota(t) { var p = document.createElement("p"); p.textContent = t; marco.textContent = ""; marco.appendChild(p); }
+  if (!hay) { nota("Sin captura guardada. Se ven las que llegan desde que el bot las anota."); return; }
+  var url = "/admin/captura/" + tipo + "?id=" + encodeURIComponent(idTelegram);
+  var enlace = document.createElement("a"); enlace.href = url; enlace.target = "_blank"; enlace.rel = "noopener";
+  enlace.title = "Abrir en grande";
+  var img = document.createElement("img"); img.alt = "Captura de " + tipo; img.src = url;
+  img.onerror = function () { nota("No se pudo traer la captura de Telegram."); };
+  enlace.appendChild(img); marco.appendChild(enlace);
+}
+document.addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("[data-ficha-archivo]") : null;
+  if (!b) return;
+  var archivo = b.dataset.fichaArchivo, fila = b.dataset.fichaFila;
+  fetch("/admin/fila?archivo=" + encodeURIComponent(archivo) + "&fila=" + encodeURIComponent(fila),
+        {credentials: "same-origin", headers: {"Accept": "application/json"}})
+    .then(function (r) { if (r.redirected) { location.reload(); return null; } return r.json(); })
+    .then(function (d) {
+      if (!d) return;
+      if (!d.ok) { avisar(d.mensaje, false); return; }
+      var v = d.datos;
+      document.getElementById("ficha-titulo").textContent = v["Nombre Telegram"] || "(sin nombre)";
+      document.getElementById("ficha-detalle").textContent = [v["Usuario Telegram"], "ID Telegram " + (v["ID Telegram"] || "—"), "fila " + fila + " de " + archivo].filter(Boolean).join(" · ");
+      fichaForm.elements["archivo"].value = archivo; fichaForm.elements["fila"].value = fila;
+      fichaForm.elements["id_telegram"].value = v["ID Telegram"]; fichaForm.elements["original"].value = JSON.stringify(v);
+      fichaForm.querySelectorAll(".ficha-campos [name]:not([type=hidden])").forEach(function (c) {
+        if (c.tagName === "SELECT" && v[c.name] && !Array.prototype.some.call(c.options, function (o) { return o.value === v[c.name]; })) c.add(new Option(v[c.name]));
+        c.value = v[c.name] || "";
+      });
+      ponerCaptura("perfil", v["ID Telegram"], d.capturas.perfil);
+      ponerCaptura("agencia", v["ID Telegram"], d.capturas.agencia);
+      fichaError("");
+      ficha.showModal();
+    })
+    .catch(function () { avisar("No hubo conexión. Probá de nuevo.", false); });
+});
+document.getElementById("ficha-cerrar").addEventListener("click", function () { ficha.close(); });
+document.getElementById("ficha-cancelar").addEventListener("click", function () { ficha.close(); });
+fichaForm.addEventListener("submit", function (e) {
+  e.preventDefault();
+  var boton = document.getElementById("ficha-guardar");
+  if (boton.disabled) return;
+  boton.disabled = true; fichaError("");
+  fetch(fichaForm.action, {method: "POST", body: new FormData(fichaForm), credentials: "same-origin",
+                           headers: {"X-Pedido": "fetch", "Accept": "application/json"}})
+    .then(function (r) { if (r.redirected) { location.href = r.url; return null; } return r.json(); })
+    .then(function (d) {
+      if (!d) return;
+      if (d.ok) { ficha.close(); avisar(d.mensaje, true); refrescar(true); }
+      else fichaError(d.mensaje);
+    })
+    .catch(function () { fichaError("No hubo conexión: no se guardó. Probá de nuevo."); })
+    .then(function () { boton.disabled = false; });
+});
+
+// Tocar un ID de Sugo o un @usuario lo copia (para pegarlo en el teléfono con KDE Connect, por ejemplo).
+document.addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("[data-copiar]") : null;
+  if (!b) return;
+  var texto = b.dataset.copiar;
+  function listo() {
+    b.classList.add("copiado"); setTimeout(function () { b.classList.remove("copiado"); }, 1200);
+    avisar("Copiado: " + texto, true);
+  }
+  function aMano() {
+    var campo = document.createElement("textarea");
+    campo.value = texto; campo.style.position = "fixed"; campo.style.opacity = "0";
+    document.body.appendChild(campo); campo.select();
+    try { document.execCommand("copy"); listo(); } catch (err) { avisar("No pude copiar", false); }
+    campo.remove();
+  }
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(listo, aMano);
+  else aMano();
+});
+// Actualización automática cada 10 segundos (lee de la base, no de Google): solo llega la página que se ve,
+// y solo si cambió algo.
+var URL_TABLA = "/admin/tabla";
+function puedeReemplazar() { return !enviando; }
+{% include "_tabla_paginada.html" %}
+function refrescar(forzar) {
+  if (enviando || (document.hidden && !forzar)) return;
+  pedirTabla({actualizar: forzar === true});
+}
+setInterval(refrescar, 10000);
+document.addEventListener("visibilitychange", function () { if (!document.hidden) refrescar(); });
+</script>
+{% endblock %}

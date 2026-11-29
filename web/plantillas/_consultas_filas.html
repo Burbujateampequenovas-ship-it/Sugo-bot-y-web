@@ -1,0 +1,79 @@
+{% for f in filas %}
+        <tr data-grupo="{{ f.grupo }}" data-hoy="{{ 'si' if f.es_hoy else 'no' }}">
+          <td class="num" data-col="Fila">{{ f.fila }}</td>
+          <td class="nombre"><b>{{ f.nombre_telegram or '(sin nombre)' }}</b><small>{% if f.familia %}<span class="familia-tag" title="Familia que eligió la líder">{{ f.familia }}</span> · {% endif %}{{ ('hoy ' ~ f.hora) if f.es_hoy else (f.dia ~ ' ' ~ f.hora) }}</small></td>
+          <td class="num" data-col="ID Sugo">{% if f.id_sugo %}<button class="copiar" type="button" data-copiar="{{ f.id_sugo }}" title="Copiar">{{ f.id_sugo }}</button>{% else %}—{% endif %}
+            {%- if f.otras %}
+            <button class="ver-otras" type="button" title="Este ID ya tiene otras consultas: tocá para verlas">✓ Ya consultada{% if f.otras|length > 1 %} ×{{ f.otras|length }}{% endif %}</button>
+            <template class="otras-consultas">
+              {%- for o in f.otras %}
+              <article class="otra">
+                <p class="otra-cabeza"><b>{{ o.quien }}</b>{% if o.familia %} · <span class="familia-tag">{{ o.familia }}</span>{% endif %} · {{ o.fecha }} ·
+                  {% if o.estado == 'RESUELTA' %}<span class="estado estado-OK">RESUELTA</span>
+                  {% elif o.estado == 'DESCARTADA' %}<span class="estado estado-DESCARTADA">DESCARTADA</span>
+                  {% elif o.estado == 'ERROR' %}<span class="estado estado-REVISAR">ERROR</span>
+                  {% elif o.esperando %}<span class="estado estado-SIN">ENVIANDO</span>
+                  {% else %}<span class="estado estado-INCOMPLETO">PENDIENTE</span>{% endif %}</p>
+                <p class="otra-texto"><small>Consulta</small>{{ o.consulta or '—' }}</p>
+                <p class="otra-texto"><small>Respuesta</small>{{ o.respuesta or 'Todavía sin respuesta' }}</p>
+              </article>
+              {%- endfor %}
+            </template>
+            {%- endif %}</td>
+          <td class="consulta" data-col="Consulta">{{ f.consulta or '—' }}</td>
+          <td data-col="Estado">
+            {% if f.estado == 'RESUELTA' %}<span class="estado estado-OK">RESUELTA</span>
+            {% if f.usuario_telegram.startswith('web:') %}<small class="leida-lider" style="display:block;margin-top:4px;font-size:12px;font-weight:700;color:var(--tinta-suave)">{{ '✓ La leyó' if f.leida else 'Sin leer' }}</small>{% endif %}
+            {% elif f.estado == 'ERROR' %}<span class="estado estado-REVISAR">ERROR</span>
+            {% elif f.estado == 'DESCARTADA' %}<span class="estado estado-DESCARTADA">DESCARTADA</span>
+            {% elif f.esperando %}<span class="estado estado-SIN">ENVIANDO</span>
+            {% else %}<span class="estado estado-INCOMPLETO">PENDIENTE</span>{% endif %}
+          </td>
+          <td data-col="Respuesta">
+            {% if f.estado == 'PENDIENTE' and not f.respuesta %}
+            <form class="responder" method="post" action="/admin/consultas/responder">
+              <input type="hidden" name="csrf" value="{{ csrf() }}">
+              <input type="hidden" name="pestana" value="{{ f.pestana }}">
+              <input type="hidden" name="fila" value="{{ f.fila }}">
+              <input type="hidden" name="id_sugo" value="{{ f.id_sugo }}">
+              <textarea name="respuesta" rows="1" placeholder="Escribí la respuesta…" aria-label="Respuesta para {{ f.nombre_telegram }}"></textarea>
+              <button type="submit">Enviar</button>
+            </form>
+            <form class="descartar" method="post" action="/admin/consultas/descartar">
+              <input type="hidden" name="csrf" value="{{ csrf() }}">
+              <input type="hidden" name="pestana" value="{{ f.pestana }}">
+              <input type="hidden" name="fila" value="{{ f.fila }}">
+              <input type="hidden" name="id_sugo" value="{{ f.id_sugo }}">
+              <button type="submit" title="Para consultas repetidas: no se le responde nada">Descartar (repetida)</button>
+            </form>
+            {% else %}
+            {% if f.estado == 'DESCARTADA' %}
+            <form class="restaurar" method="post" action="/admin/consultas/restaurar">
+              <input type="hidden" name="csrf" value="{{ csrf() }}">
+              <input type="hidden" name="pestana" value="{{ f.pestana }}">
+              <input type="hidden" name="fila" value="{{ f.fila }}">
+              <input type="hidden" name="id_sugo" value="{{ f.id_sugo }}">
+              <button type="submit">↩ Volver a pendiente</button>
+            </form>
+            {% elif f.estado == 'RESUELTA' %}
+            <span class="respuesta">{{ f.respuesta or '—' }}</span>
+            <button class="abrir-editar" type="button">✎ Editar</button>
+            <form class="responder editar" method="post" action="/admin/consultas/editar" hidden>
+              <input type="hidden" name="csrf" value="{{ csrf() }}">
+              <input type="hidden" name="pestana" value="{{ f.pestana }}">
+              <input type="hidden" name="fila" value="{{ f.fila }}">
+              <input type="hidden" name="id_sugo" value="{{ f.id_sugo }}">
+              <input type="hidden" name="original" value="{{ f.respuesta }}">
+              <textarea name="respuesta" rows="2" aria-label="Corregir la respuesta para {{ f.nombre_telegram }}">{{ f.respuesta }}</textarea>
+              <span class="botones-editar"><button type="submit">Guardar</button><button class="cancelar-editar" type="button">Cancelar</button></span>
+            </form>
+            {% else %}
+            <span class="respuesta">{{ f.respuesta or '—' }}</span>
+            {% endif %}
+            {% if f.esperando and f.usuario_telegram.startswith('web:') %}<small class="esperando">Guardando…</small>
+            {% elif f.esperando %}<small class="esperando">El bot la publica en menos de un minuto…</small>
+            {% elif f.respondido %}<small class="enviado">{{ f.respondido }}</small>{% endif %}
+            {% endif %}
+          </td>
+        </tr>
+{% endfor %}

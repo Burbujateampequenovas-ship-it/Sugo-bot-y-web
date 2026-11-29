@@ -1,0 +1,73 @@
+      {% for f in filas %}
+        <tr data-grupo="{{ f.grupo }}">
+          <td class="num" data-col="Fila">{{ f.fila }}</td>
+          <td class="nombre"><b>{{ f.nombre }}</b><small>{% if f.usuario %}<button class="copiar" type="button" data-copiar="{{ f.usuario }}" title="Copiar">{{ f.usuario }}</button> · {% endif %}{{ ('hoy ' ~ f.fecha.strftime('%H:%M')) if f.es_hoy else (f.fecha.strftime('%d/%m %H:%M') if f.fecha else '') }}</small>{% if origen == 'planilla' %}<button class="ver-ficha" type="button" data-ficha-archivo="{{ f.archivo }}" data-ficha-fila="{{ f.fila }}">Ver capturas / editar</button>{% endif %}</td>
+          <td class="num" data-col="ID Sugo" {% if not f.id_sugo %}data-vacio{% endif %}>{% if f.id_sugo %}<button class="copiar" type="button" data-copiar="{{ f.id_sugo }}" title="Copiar">{{ f.id_sugo }}</button>{% else %}—{% endif %}</td>
+          <td data-col="Estado"><span class="estado estado-{{ f.estado.split()[0] }}">{{ f.estado }}</span></td>
+          <td class="secundario" data-col="Obs." {% if not f.obs %}data-vacio{% endif %}>{{ f.obs or '—' }}</td>
+          <td data-col="Alta">
+{% if f.descartada %}
+            <span class="estado estado-DESCARTADA">DESCARTADA</span>
+          </td>
+{% else %}
+{% set problema = f.estado not in ('OK', '—') %}
+            <form class="form-alta" method="post" action="/admin/alta"
+                  {% if problema and not f.alta %}data-confirmar="{{ f.nombre }} está en {{ f.estado }}. ¿Darle el alta igual? El bot le va a mandar la capacitación."{% endif %}>
+              <input type="hidden" name="csrf" value="{{ csrf() }}">
+              <input type="hidden" name="archivo" value="{{ f.archivo }}">
+              <input type="hidden" name="fila" value="{{ f.fila }}">
+              <input type="hidden" name="id_telegram" value="{{ f.id_telegram }}">
+              <input type="hidden" name="nombre" value="{{ f.nombre }}">
+              <input type="hidden" name="accion" value="{{ 'quitar' if f.alta else 'dar' }}">
+              <label class="alta" title="{{ 'El bot ya le mandó el mensaje' if f.enviado else ('Destildá para quitar el alta' if f.alta else 'Tildá para darle el alta') }}">
+                <input type="checkbox" data-casilla-alta {% if f.alta %}checked{% endif %}
+                       {% if f.enviado or origen == 'ejemplo' %}disabled{% endif %}
+                       aria-label="Alta dada de {{ f.nombre }}">
+                {{ 'Sí' if f.alta else 'No' }}
+              </label>
+            </form>
+            {% if not f.alta and not f.enviado and origen == 'planilla' %}
+            <form class="ya-dada" method="post" action="/admin/ya-dada">
+              <input type="hidden" name="csrf" value="{{ csrf() }}">
+              <input type="hidden" name="archivo" value="{{ f.archivo }}">
+              <input type="hidden" name="fila" value="{{ f.fila }}">
+              <input type="hidden" name="id_telegram" value="{{ f.id_telegram }}">
+              <input type="hidden" name="nombre" value="{{ f.nombre }}">
+              <button type="submit" title="Ya le diste el alta por fuera: se marca sin que el bot le mande ningún mensaje">Ya la di</button>
+            </form>
+            {% endif %}
+          </td>
+{% endif %}
+          <td data-col="Mensaje del bot" {% if not f.enviado and not f.alta %}data-vacio{% endif %}>
+            {% if f.enviado %}<span class="enviado">{{ f.enviado }}{% if f.capacitacion %}<br>Capacitación {{ f.capacitacion }}{% endif %}</span>
+            {% elif f.alta %}<span class="esperando">Esperando al bot…</span>
+            {% else %}<span class="enviado">—</span>{% endif %}
+          </td>
+          <td class="acciones" data-col="Acciones" {% if not f.descartada and (f.alta or f.enviado or origen != 'planilla') %}data-vacio{% endif %}>
+{% if f.descartada %}
+            <form class="restaurar-alta" method="post" action="/admin/descartar">
+              <input type="hidden" name="csrf" value="{{ csrf() }}">
+              <input type="hidden" name="archivo" value="{{ f.archivo }}">
+              <input type="hidden" name="fila" value="{{ f.fila }}">
+              <input type="hidden" name="id_telegram" value="{{ f.id_telegram }}">
+              <input type="hidden" name="nombre" value="{{ f.nombre }}">
+              <input type="hidden" name="accion" value="restaurar">
+              <button type="submit">↩ Restaurar</button>
+            </form>
+{% else %}
+            {% if not f.alta and not f.enviado and origen == 'planilla' %}
+            <form class="descartar-alta" method="post" action="/admin/descartar"
+                  data-confirmar-envio="¿Descartar a {{ f.nombre }}? Sale de la lista y el bot deja de tenerla en cuenta. No se le manda nada. Se puede restaurar desde «Descartadas».">
+              <input type="hidden" name="csrf" value="{{ csrf() }}">
+              <input type="hidden" name="archivo" value="{{ f.archivo }}">
+              <input type="hidden" name="fila" value="{{ f.fila }}">
+              <input type="hidden" name="id_telegram" value="{{ f.id_telegram }}">
+              <input type="hidden" name="nombre" value="{{ f.nombre }}">
+              <input type="hidden" name="accion" value="descartar">
+              <button type="submit" title="Repetida o mal cargada: sale de la lista sin darle el alta y sin mandarle nada">Descartar</button>
+            </form>
+            {% endif %}
+{% endif %}
+          </td>
+        </tr>
+      {% endfor %}

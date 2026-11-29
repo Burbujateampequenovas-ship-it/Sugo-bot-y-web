@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block titulo %}Líderes{% endblock %}
+{% block estilos %}
+{% include "_estilos_panel.html" %}
+.caja{background:var(--superficie);border:1px solid var(--linea);border-radius:16px;padding:16px 18px;margin-bottom:18px}
+.caja h2{font-size:18px;margin-bottom:6px}
+.caja p{margin:0 0 12px;color:var(--tinta-suave);font-size:14.5px}
+.crear{display:grid;grid-template-columns:1fr;gap:10px;align-items:end}
+.crear label{display:block;font-weight:800;font-size:13.5px;margin-bottom:4px}
+.crear input{width:100%;min-height:44px;border:1px solid var(--linea);border-radius:12px;background:var(--superficie-2);padding:9px 12px}
+.crear input:focus{border-color:var(--verde);outline:none}
+.crear small{display:block;color:var(--tinta-suave);font-size:12.5px;margin-top:3px}
+.nueva{border-color:var(--verde);box-shadow:0 0 0 1px var(--verde)}
+.datos{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 14px;font-size:15.5px}
+.datos dt{color:var(--tinta-suave);font-weight:700}
+.datos dd{margin:0;font-weight:800;overflow-wrap:anywhere}
+.datos code{font:800 17px ui-monospace,Consolas,monospace;letter-spacing:.5px}
+.acciones{display:flex;gap:6px;flex-wrap:wrap}
+.acciones form{margin:0}
+.chico{min-height:34px;padding:5px 12px;border-radius:999px;border:1px solid var(--linea);background:var(--superficie-2);color:var(--tinta);font:800 13px var(--texto);cursor:pointer;white-space:nowrap}
+.chico:hover{border-color:var(--tinta-suave)}
+.inactiva td{opacity:.55}
+.restablecer{display:flex;gap:6px;align-items:center}
+.restablecer input{width:170px;min-height:34px;border:1px solid var(--linea);border-radius:999px;background:var(--superficie-2);padding:4px 12px;font:600 13px var(--texto);color:var(--tinta)}
+.restablecer input:focus{border-color:var(--verde);outline:none}
+.inactiva td.acciones-celda{opacity:1}
+@media (min-width:820px){.crear{grid-template-columns:1fr 1fr 1fr auto}}
+/* Celular: las acciones van abajo a lo ancho: la caja de contraseña en un renglón y los dos botones debajo. */
+@media (max-width:820px){
+  td.acciones-celda{display:block}
+  td.acciones-celda::before{display:block;margin-bottom:6px}
+  .acciones{gap:8px}
+  .restablecer{display:contents}   /* sus hijos se acomodan como si estuvieran sueltos (el formulario sigue andando) */
+  .restablecer input{flex:1 0 100%;width:100%;min-height:42px;font-size:16px}
+  .chico{min-height:40px}
+}
+{% endblock %}
+{% block cuerpo %}
+{% include "_barra.html" %}
+<main class="contenido">
+  {% if error %}<p class="mensaje mensaje-error" role="alert">{{ error }}</p>{% endif %}
+  {% if aviso %}<p class="mensaje mensaje-ok" role="status">{{ aviso }}</p>{% endif %}
+  <div class="titulo-seccion">
+    <h1>Cuentas de las líderes</h1>
+    <p>Con estas cuentas cargan sus consultas en <b>{{ enlace }}</b>. Cada una ve solo la pestaña Consultas y solo sus propias consultas.</p>
+  </div>
+
+  {% if nueva %}
+  <section class="caja nueva" aria-live="polite">
+    <h2>{% if nueva.cambio %}Contraseña nueva para {{ nueva.nombre }}{% else %}Cuenta de {{ nueva.nombre }} lista{% endif %}</h2>
+    <p>Mandásela ahora: <b>la contraseña se muestra solo esta vez</b>. Es temporal: cuando entre, la página le
+      pide elegir una suya. Si se la olvida, la restablecés acá.</p>
+    <dl class="datos">
+      <dt>Enlace</dt><dd>{{ enlace }}</dd>
+      <dt>Usuario</dt><dd><code>{{ nueva.usuario }}</code></dd>
+      <dt>Contraseña temporal</dt><dd><code>{{ nueva.clave }}</code></dd>
+    </dl>
+    {% if nueva.cambio %}
+    <button class="boton boton-principal" type="button" data-copiar="Hola {{ nueva.nombre }}! Te restablecimos la contraseña para {{ enlace }}
+Usuario: {{ nueva.usuario }}
+Contraseña temporal: {{ nueva.clave }}
+Al entrar te pide elegir una nueva.">Copiar mensaje para mandarle</button>
+    {% else %}
+    <button class="boton boton-principal" type="button" data-copiar="Hola {{ nueva.nombre }}! Desde ahora tus consultas las hacés en {{ enlace }}
+Usuario: {{ nueva.usuario }}
+Contraseña temporal: {{ nueva.clave }}
+Al entrar te pide elegir una contraseña tuya. Ahí mismo te aparecen las respuestas.">Copiar mensaje para mandarle</button>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="caja">
+    <h2>Crear cuenta</h2>
+    <p>La contraseña la arma la página sola (fácil de pasar, por ejemplo "cometa48213").</p>
+    <form class="crear" method="post" action="/admin/chicas/crear" autocomplete="off">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <div><label for="usuario-nuevo">Usuario</label>
+        <input id="usuario-nuevo" name="usuario" required maxlength="40" autocapitalize="none" spellcheck="false" placeholder="ej. anita o su ID de Sugo">
+        <small>Sin espacios ni tildes.</small></div>
+      <div><label for="nombre-nuevo">Nombre</label>
+        <input id="nombre-nuevo" name="nombre" maxlength="60" placeholder="Cómo la reconocés">
+        <small>Es lo que ves en Consultas.</small></div>
+      <div><label for="id-nuevo">ID de Sugo (opcional)</label>
+        <input id="id-nuevo" name="id_sugo" inputmode="numeric" maxlength="12" placeholder="8 a 10 números">
+        <small>Le aparece ya cargado al consultar.</small></div>
+      <div><button class="boton boton-principal" type="submit">Crear cuenta</button><small>&nbsp;</small></div>
+    </form>
+  </section>
+
+  <div class="herramientas">
+    <input class="buscar" id="buscar" type="search" placeholder="Buscar por nombre, usuario o ID…" aria-label="Buscar cuenta">
+    <span class="cantidad">{{ cuentas|length }} cuenta{{ '' if cuentas|length == 1 else 's' }}</span>
+  </div>
+  <div class="tabla-caja">
+    <table>
+      <colgroup><col style="width:30%"><col style="width:130px"><col style="width:130px"><col></colgroup>
+      <thead><tr><th>Líder</th><th>ID Sugo</th><th>Último ingreso</th><th>Acciones</th></tr></thead>
+      <tbody id="filas">
+      {% for c in cuentas %}
+        <tr class="{{ '' if c.activa else 'inactiva' }}" data-texto="{{ (c.nombre ~ ' ' ~ c.usuario ~ ' ' ~ c.id_sugo)|lower }}">
+          <td class="nombre"><b>{{ c.nombre }}</b><small>{{ c.usuario }}{% if not c.activa %} · desactivada{% endif %}</small></td>
+          <td class="num" data-col="ID Sugo">{{ c.id_sugo or '—' }}</td>
+          <td class="num" data-col="Último ingreso">{{ c.ultimo }}</td>
+          <td class="acciones-celda" data-col="Acciones">
+            <div class="acciones">
+              <form class="restablecer" method="post" action="/admin/chicas/clave" autocomplete="off" data-confirmar="¿Restablecer la contraseña de {{ c.nombre }}? La de ahora deja de andar.">
+                <input type="hidden" name="csrf" value="{{ csrf() }}">
+                <input type="hidden" name="usuario" value="{{ c.usuario }}">
+                <input name="clave" maxlength="200" placeholder="Nueva (vacío = al azar)" aria-label="Contraseña nueva para {{ c.nombre }} (vacío: se arma sola)">
+                <button class="chico" type="submit">Restablecer contraseña</button>
+              </form>
+              <form method="post" action="/admin/chicas/activa"{% if c.activa %} data-confirmar="¿Desactivar la cuenta de {{ c.nombre }}? No va a poder entrar (sus consultas quedan guardadas)."{% endif %}>
+                <input type="hidden" name="csrf" value="{{ csrf() }}">
+                <input type="hidden" name="usuario" value="{{ c.usuario }}">
+                <input type="hidden" name="activa" value="{{ 'no' if c.activa else 'si' }}">
+                <button class="chico" type="submit">{{ 'Desactivar' if c.activa else 'Activar' }}</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if not cuentas %}<p class="vacio">Todavía no hay cuentas. Creá la primera arriba.</p>{% endif %}
+  </div>
+  <p class="aviso-flotante mensaje" id="aviso-flotante" role="status" hidden></p>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+// Después de crear o cambiar algo, la dirección vuelve a /admin/chicas (recargar no repite la acción).
+if (location.pathname !== "/admin/chicas") history.replaceState(null, "", "/admin/chicas");
+document.addEventListener("submit", function (e) {
+  var texto = e.target.dataset.confirmar;
+  if (texto && !confirm(texto)) e.preventDefault();
+});
+document.getElementById("buscar").addEventListener("input", function () {
+  var q = this.value.trim().toLowerCase();
+  document.querySelectorAll("#filas tr").forEach(function (tr) { tr.hidden = q && tr.dataset.texto.indexOf(q) < 0; });
+});
+var aviso = document.getElementById("aviso-flotante"), reloj = null;
+function avisar(texto, ok) {
+  aviso.textContent = texto; aviso.className = "aviso-flotante mensaje " + (ok ? "mensaje-ok" : "mensaje-error");
+  aviso.hidden = false; clearTimeout(reloj); reloj = setTimeout(function () { aviso.hidden = true; }, 4000);
+}
+document.addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("[data-copiar]") : null;
+  if (!b) return;
+  var texto = b.dataset.copiar;
+  function listo() { avisar("Copiado. Pegáselo por Telegram o WhatsApp.", true); }
+  function aMano() {
+    var campo = document.createElement("textarea");
+    campo.value = texto; campo.style.position = "fixed"; campo.style.opacity = "0";
+    document.body.appendChild(campo); campo.select();
+    try { document.execCommand("copy"); listo(); } catch (err) { avisar("No pude copiar", false); }
+    campo.remove();
+  }
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(listo, aMano);
+  else aMano();
+});
+</script>
+{% endblock %}

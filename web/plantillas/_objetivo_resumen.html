@@ -1,0 +1,59 @@
+{% set p = o.principal %}
+<div class="tarjetas">
+  <div class="tarjeta"><span>Total del mes</span><b>{{ o.total|miles }}</b>
+    <small>{{ o.cargados }} de {{ o.dias_mes }} días cargados</small></div>
+  <div class="tarjeta"><span>Objetivo de hoy</span><b>{{ ((p.necesario or 0) if p and p.meta else 0)|miles }}</b>
+    <small>promedio por día: {{ o.promedio|miles }}</small></div>
+  <div class="tarjeta"><span>Días restantes</span><b>{{ o.restantes }}</b>
+    <small>{% if o.ultimo %}cargado hasta el {{ o.ultimo }}{% else %}todavía sin cargar{% endif %}</small></div>
+  <div class="tarjeta"><span>Si seguimos a este ritmo</span><b>{{ o.proyeccion|miles }}</b>
+    <small>{% set llega = o.niveles|selectattr('llega_al_ritmo')|list %}{% if llega %}llegamos a {{ llega[-1].nombre }}{% elif o.cargados %}no llegamos a ninguno{% else %}&nbsp;{% endif %}</small></div>
+</div>
+
+<section class="caja">
+  <div class="tabla-caja">
+    <table class="niveles">
+      <thead><tr><th>Objetivo</th><th>Meta</th><th>Faltan</th><th>Diario al empezar</th><th>Diario hoy</th><th>Avance</th></tr></thead>
+      <tbody>
+      {% for n in o.niveles %}
+        <tr class="{{ 'ok' if n.alcanzado }}">
+          <td data-col="Objetivo"><b>{{ n.nombre }}</b></td>
+          <td data-col="Meta">{{ n.meta|miles }}</td>
+          <td data-col="Faltan">{% if n.alcanzado %}<span class="logrado">¡Logrado!</span>{% else %}{{ n.faltan|miles }}{% endif %}</td>
+          <td data-col="Diario al empezar">{{ n.diario_plan|miles }}</td>
+          <td data-col="Diario hoy">{% if n.alcanzado %}—{% elif n.necesario is none %}<span class="malo">sin días</span>{% else %}<b class="{{ 'malo' if n.necesario > n.diario_plan * 1.05 else '' }}">{{ n.necesario|miles }}</b>{% endif %}</td>
+          <td data-col="Avance"><span class="mini"><i style="width:{{ [n.avance * 100, 100]|min }}%"></i></span>{{ (n.avance * 100)|round(1) }}%</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="caja">
+  <h2>Ganancia</h2>
+  <div class="tabla-caja">
+    <table class="niveles">
+      <thead><tr><th>Si llegamos a</th><th>Comisión</th><th>Bonos</th><th>Ganancia</th><th>Gastos</th><th>Ganancia limpia</th></tr></thead>
+      <tbody>
+      {% for n in o.niveles %}
+        <tr>
+          <td data-col="Si llegamos a"><b>{{ n.nombre }}</b></td>
+          <td data-col="Comisión">US$ {{ n.comision_usd|miles }}</td>
+          <td data-col="Bonos">US$ {{ n.bonos_usd|miles }}</td>
+          <td data-col="Ganancia">US$ {{ n.ganancia_usd|miles }}<small>$ {{ n.ganancia_ars|miles }}</small></td>
+          <td data-col="Gastos">US$ {{ o.gastos_usd|miles }}</td>
+          <td data-col="Ganancia limpia"><b>US$ {{ n.limpia_usd|miles }}</b><small>$ {{ n.limpia_ars|miles }}</small></td>
+        </tr>
+      {% endfor %}
+        <tr class="hoy">
+          <td data-col="Si llegamos a"><b>Si el mes cerrara hoy</b></td>
+          <td data-col="Comisión" colspan="2" data-vacio></td>
+          <td data-col="Ganancia">US$ {{ o.hoy_usd|miles }}<small>$ {{ o.hoy_ars|miles }}</small></td>
+          <td data-col="Gastos">US$ {{ o.gastos_usd|miles }}</td>
+          <td data-col="Ganancia limpia"><b>US$ {{ (o.hoy_usd - o.gastos_usd)|miles }}</b><small>$ {{ (o.hoy_ars - o.gastos_ars)|miles }}</small></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block titulo %}Cuentas TikTok{% endblock %}
+{% block estilos %}
+{% include "_estilos_tiktok.html" %}
+
+.dos{display:grid;gap:18px;margin-bottom:18px}
+.dos .caja{margin-bottom:0}
+@media (min-width:980px){.dos{grid-template-columns:3fr 2fr}}
+.columnas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:end;height:150px;border-bottom:1px solid var(--linea);padding-top:20px}
+.col{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.col i{display:block;width:100%;max-width:46px;min-height:2px;background:var(--azul);border-radius:4px 4px 0 0}
+.col b{font-style:normal;position:absolute;left:0;right:0;text-align:center;font-size:12.5px;font-variant-numeric:tabular-nums;transform:translateY(-100%);margin-top:-4px}
+.ejes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:4px;font-size:12px;color:var(--tinta-suave);text-align:center}
+.top{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.top li{display:grid;grid-template-columns:1fr 2fr 32px;gap:10px;align-items:center;font-size:14px}
+.top .pista{height:14px;background:var(--superficie-2);border-radius:4px;overflow:hidden}
+.top .pista i{display:block;height:100%;background:var(--rojo);border-radius:0 4px 4px 0}
+.top .valor{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.top a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vacio-chico{color:var(--tinta-suave);font-size:14px;margin:0}
+.seccion-lista{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+.seccion-lista h2{font-size:20px}
+@media (max-width:820px){.celda{text-align:right}}
+{% endblock %}
+{% block cuerpo %}
+{% include "_barra.html" %}
+<main class="contenido">
+  {% for tipo, texto in get_flashed_messages(with_categories=true) %}
+  <p class="mensaje mensaje-{{ tipo }}" role="{{ 'alert' if tipo == 'error' else 'status' }}">{{ texto }}</p>
+  {% endfor %}
+  {% if error %}<p class="mensaje mensaje-error" role="alert">{{ error }}</p>{% endif %}
+  <div class="titulo-seccion">
+    <h1>Cuentas de TikTok</h1>
+    <a class="boton boton-principal" href="/admin/tiktok/nueva">+ Agregar cuenta</a>
+  </div>
+
+  <div class="tarjetas">
+    <div class="tarjeta"><span>Activas</span><b>{{ t.por_estado.activa }}</b><small>de {{ t.cuentas }} cuenta{{ '' if t.cuentas == 1 else 's' }}</small></div>
+    <div class="tarjeta {{ 'alerta' if t.por_estado.bloqueada }}"><span>Bloqueadas</span><b>{{ t.por_estado.bloqueada }}</b></div>
+    <div class="tarjeta {{ 'alerta' if t.por_apelacion.sin_apelar }}"><span>Sin apelar</span><b>{{ t.por_apelacion.sin_apelar }}</b><small>restricciones</small></div>
+    <div class="tarjeta"><span>En revisión</span><b>{{ t.por_apelacion.en_revision }}</b><small>apelaciones</small></div>
+    <div class="tarjeta"><span>Apelaciones ganadas</span><b>{{ (t.tasa_exito ~ '%') if t.tasa_exito is not none else '—' }}</b><small>{{ t.por_apelacion.aprobada }} de {{ t.resueltas }} resueltas</small></div>
+  </div>
+
+  <div class="dos">
+    <section class="caja">
+      <h2>Restricciones por mes</h2>
+      <p class="sub">Últimos {{ t.evolucion|length }} meses · {{ t.restricciones }} en total</p>
+      <div class="columnas" role="img" aria-label="Restricciones por mes: {% for p in t.evolucion %}{{ p.etiqueta }} {{ p.valor }}{{ ', ' if not loop.last }}{% endfor %}">
+        {% for p in t.evolucion %}<div class="col"><i style="height:{{ p.alto }}%"><b>{{ p.valor }}</b></i></div>{% endfor %}
+      </div>
+      <div class="ejes" aria-hidden="true">{% for p in t.evolucion %}<span>{{ p.etiqueta }}</span>{% endfor %}</div>
+    </section>
+    <section class="caja">
+      <h2>Top 5 con más restricciones</h2>
+      <p class="sub">Las cuentas a las que hay que prestarles más atención.</p>
+      {% if t.top %}
+      {% set mayor = t.top[0].cantidad %}
+      <ol class="top">
+        {% for x in t.top %}
+        <li><a class="enlace" href="/admin/tiktok/cuenta/{{ x.id }}">@{{ x.usuario }}</a>
+          <span class="pista"><i style="width:{{ (x.cantidad * 100 / mayor)|round|int }}%"></i></span>
+          <span class="valor">{{ x.cantidad }}</span></li>
+        {% endfor %}
+      </ol>
+      {% else %}<p class="vacio-chico">Todavía no hay restricciones cargadas.</p>{% endif %}
+    </section>
+  </div>
+
+  <div class="seccion-lista">
+    <h2>Cuentas</h2>
+    <a class="chico" href="/admin/tiktok/exportar/cuentas.csv">Descargar para Excel</a>
+  </div>
+  <div class="herramientas">
+    <input class="buscar" id="buscar" type="search" placeholder="Buscar por usuario, titular o dispositivo…" aria-label="Buscar cuenta">
+    <select class="filtro" id="f-estado" aria-label="Filtrar por estado"><option value="">Todos los estados</option>
+      {% for k, v in it.ESTADOS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+    <label class="casilla"><input type="checkbox" id="f-sin-apelar"> Con restricciones sin apelar</label>
+    <span class="cantidad" id="cantidad"></span>
+  </div>
+  <div class="tabla-caja">
+    <table>
+      <colgroup><col style="width:26%"><col style="width:120px"><col style="width:160px"><col style="width:120px"><col></colgroup>
+      <thead><tr><th>Cuenta</th><th>Estado</th><th>Bloqueos</th><th>Restricciones</th><th>Titular y dispositivos</th></tr></thead>
+      <tbody id="filas">
+      {% for c in cuentas %}
+        {% set n = t.por_cuenta.get(c.id, 0) %}{% set sa = t.sin_apelar_por_cuenta.get(c.id, 0) %}
+        <tr data-estado="{{ c.estado }}" data-sin-apelar="{{ sa }}"
+            data-texto="{{ (c.usuario ~ ' ' ~ c.titular ~ ' ' ~ c.dispositivos ~ ' ' ~ c.observaciones)|lower }}">
+          <td class="nombre"><a class="enlace" href="/admin/tiktok/cuenta/{{ c.id }}"><b>@{{ c.usuario }}</b></a>
+            {% if c.observaciones %}<small>{{ c.observaciones|truncate(80) }}</small>{% endif %}</td>
+          <td data-col="Estado"><span class="marca e-{{ c.estado }}">{{ it.ESTADOS.get(c.estado, c.estado) }}</span></td>
+          <td data-col="Bloqueos" {% if not (c.live_bloqueado or c.mensajes_bloqueados) %}data-vacio{% endif %}><span class="bloqueos">
+            {% if c.live_bloqueado %}<span class="marca">LIVE</span>{% endif %}
+            {% if c.mensajes_bloqueados %}<span class="marca">Mensajes</span>{% endif %}
+            {% if not (c.live_bloqueado or c.mensajes_bloqueados) %}<span class="secundario">—</span>{% endif %}</span></td>
+          <td class="num" data-col="Restricciones"><span class="celda">{{ n }}{% if sa %} · <span class="marca a-sin_apelar">{{ sa }} sin apelar</span>{% endif %}
+            {% if t.ultima.get(c.id) %}<br><small class="secundario">última {{ it.fecha_corta(t.ultima[c.id]) }}</small>{% endif %}</span></td>
+          <td data-col="Titular" {% if not (c.titular or c.dispositivos) %}data-vacio{% endif %}><span class="celda">{{ c.titular or '—' }}{% if c.dispositivos %}<br><small class="secundario">{{ c.dispositivos }}</small>{% endif %}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if not cuentas %}<p class="vacio">Todavía no hay cuentas. Agregá la primera con el botón de arriba.</p>{% endif %}
+    <p class="vacio" id="sin-resultados" hidden>Ninguna cuenta coincide con la búsqueda.</p>
+  </div>
+
+  <div class="seccion-lista">
+    <h2>Historial de restricciones</h2>
+    <a class="chico" href="/admin/tiktok/exportar/restricciones.csv">Descargar para Excel</a>
+  </div>
+  <div class="herramientas">
+    <input class="buscar" id="buscar-r" type="search" placeholder="Buscar por cuenta, motivo o aprendizaje…" aria-label="Buscar restricción">
+    <select class="filtro" id="f-apelacion" aria-label="Filtrar por apelación"><option value="">Todas las apelaciones</option>
+      {% for k, v in it.APELACIONES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+    <select class="filtro" id="f-origen" aria-label="Filtrar por origen"><option value="">Todos los orígenes</option>
+      {% for k, v in it.ORIGENES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+    <span class="cantidad" id="cantidad-r"></span>
+  </div>
+  <div class="tabla-caja">
+    <table>
+      <colgroup><col style="width:18%"><col style="width:110px"><col style="width:22%"><col style="width:110px"><col style="width:150px"><col></colgroup>
+      <thead><tr><th>Cuenta</th><th>Fecha</th><th>Motivo</th><th>Origen</th><th>Apelación</th><th>Aprendizaje</th></tr></thead>
+      <tbody id="filas-r">
+      {% for r in restricciones %}
+        <tr data-apelacion="{{ r.apelacion }}" data-origen="{{ r.origen }}"
+            data-texto="{{ (r.usuario ~ ' ' ~ r.motivo ~ ' ' ~ r.aprendizaje)|lower }}">
+          <td class="nombre"><a class="enlace" href="/admin/tiktok/cuenta/{{ r.cuenta_id }}#restricciones"><b>@{{ r.usuario }}</b></a></td>
+          <td class="num" data-col="Fecha">{{ it.fecha_corta(r.fecha) }}</td>
+          <td data-col="Motivo">{{ r.motivo }}</td>
+          <td data-col="Origen">{{ it.ORIGENES.get(r.origen, r.origen) }}</td>
+          <td data-col="Apelación"><span class="marca a-{{ r.apelacion }}">{{ it.APELACIONES.get(r.apelacion, r.apelacion) }}</span></td>
+          <td data-col="Aprendizaje" {% if not r.aprendizaje %}data-vacio{% endif %}><span class="texto-notas">{{ r.aprendizaje or '—' }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if not restricciones %}<p class="vacio">Todavía no hay restricciones. Se cargan desde la ficha de cada cuenta.</p>{% endif %}
+    <p class="vacio" id="sin-resultados-r" hidden>Ninguna restricción coincide con la búsqueda.</p>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+function filtrar(idFilas, idCantidad, idVacio, palabra, prueba) {
+  var q = document.getElementById(palabra).value.trim().toLowerCase(), vistas = 0, filas = document.querySelectorAll("#" + idFilas + " tr");
+  filas.forEach(function (tr) {
+    var ver = (!q || tr.dataset.texto.indexOf(q) >= 0) && prueba(tr);
+    tr.hidden = !ver; if (ver) vistas++;
+  });
+  document.getElementById(idCantidad).textContent = vistas + " de " + filas.length;
+  document.getElementById(idVacio).hidden = !filas.length || vistas > 0;
+}
+function cuentas() {
+  var e = document.getElementById("f-estado").value,
+      sa = document.getElementById("f-sin-apelar").checked;
+  filtrar("filas", "cantidad", "sin-resultados", "buscar", function (tr) {
+    return (!e || tr.dataset.estado === e) && (!sa || tr.dataset.sinApelar !== "0");
+  });
+}
+function restricciones() {
+  var a = document.getElementById("f-apelacion").value, o = document.getElementById("f-origen").value;
+  filtrar("filas-r", "cantidad-r", "sin-resultados-r", "buscar-r", function (tr) {
+    return (!a || tr.dataset.apelacion === a) && (!o || tr.dataset.origen === o);
+  });
+}
+["buscar", "f-estado", "f-sin-apelar"].forEach(function (id) { document.getElementById(id).addEventListener("input", cuentas); });
+["buscar-r", "f-apelacion", "f-origen"].forEach(function (id) { document.getElementById(id).addEventListener("input", restricciones); });
+cuentas(); restricciones();
+</script>
+{% endblock %}

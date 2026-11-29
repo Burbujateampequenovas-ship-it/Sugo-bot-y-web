@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block titulo %}Consultas{% endblock %}
+{% block estilos %}
+{% include "_estilos_panel.html" %}
+.consulta{white-space:pre-wrap}
+.respuesta{display:block;white-space:pre-wrap}
+.responder{display:flex;gap:6px;align-items:flex-start}
+.responder textarea{flex:1;min-width:0;min-height:38px;max-height:180px;resize:vertical;border:1px solid var(--linea);border-radius:10px;background:var(--superficie-2);padding:7px 10px;font:inherit;font-size:14px;color:var(--tinta)}
+.responder textarea:focus{border-color:var(--verde);outline:none}
+.responder button{flex:none;min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--verde);background:transparent;color:var(--verde);font:800 13.5px var(--texto);cursor:pointer}
+.responder button:hover{background:var(--verde-suave)}
+.descartar{margin-top:14px;text-align:right}
+.abrir-editar{margin-top:6px;background:none;border:0;padding:2px 0;color:var(--tinta-suave);font:700 12.5px var(--texto);text-decoration:underline;cursor:pointer}
+.abrir-editar:hover{color:var(--tinta)}
+.editar{margin-top:8px}
+.editar[hidden],.abrir-editar[hidden],.respuesta[hidden]{display:none}
+.botones-editar{display:flex;flex-direction:column;gap:6px}
+.responder .cancelar-editar{border-color:var(--linea);color:var(--tinta-suave)}
+.responder .cancelar-editar:hover{background:var(--superficie-2)}
+.restaurar button{min-height:34px;padding:5px 14px;border-radius:999px;border:1px solid var(--linea);background:var(--superficie-2);color:var(--tinta);font:800 13px var(--texto);cursor:pointer}
+.restaurar button:hover{border-color:var(--tinta-suave)}
+.descartar button{background:none;border:0;padding:2px 0;color:var(--tinta-suave);font:700 12.5px var(--texto);text-decoration:underline;cursor:pointer}
+.descartar button:hover{color:var(--tinta)}
+.estado-DESCARTADA{background:var(--gris-suave);color:var(--tinta-suave)}
+.familia-tag{display:inline-block;font-weight:800;font-size:12px;padding:1px 7px;border-radius:999px;background:var(--ambar-suave);color:var(--ambar)}
+#filas tr[data-grupo="descartada"] td:not([data-col="Respuesta"]){opacity:.6}
+@media (min-width:720px){.tarjetas.cuatro{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Celular: la consulta y la respuesta van a lo ancho, con el título arriba (antes la caja de respuesta y
+   "Descartar" quedaban apretados en una columna finita). ID y Estado lado a lado. */
+@media (max-width:820px){
+  #filas tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:relative;padding:6px 2px 8px}
+  #filas td{grid-column:1/-1}
+  #filas td[data-col="Fila"]{position:absolute;top:12px;right:12px;padding:0;font-size:12.5px;font-weight:700;color:var(--tinta-suave)}
+  #filas td[data-col="Fila"]::before{content:"Fila";font-size:11px}
+  #filas td.nombre{padding-right:70px}
+  #filas td:is([data-col="ID Sugo"],[data-col="Estado"]){grid-column:auto;display:block}
+  #filas td:is([data-col="ID Sugo"],[data-col="Estado"],[data-col="Consulta"],[data-col="Respuesta"]){display:block}
+  #filas td:is([data-col="ID Sugo"],[data-col="Estado"],[data-col="Consulta"],[data-col="Respuesta"])::before{display:block;margin-bottom:3px;font-size:11.5px}
+  #filas td[data-col="Consulta"]{order:1}
+  #filas td[data-col="Respuesta"]{order:2}
+  #filas .leida-lider{display:inline-block!important;margin:0 0 0 6px!important}
+  #filas .ver-otras{display:block;width:fit-content;margin-top:6px;padding:6px 10px}
+  .responder textarea{min-height:44px;font-size:16px}   /* 16px: así el celular no hace zoom al tocar la caja */
+  .responder button{min-height:44px}
+  .descartar{margin-top:6px}
+  .descartar button,.abrir-editar{padding:10px 0}
+  .botones-editar{flex-direction:row}
+  .responder.editar{flex-direction:column;align-items:stretch}
+  .responder.editar .botones-editar{justify-content:flex-end}
+  #filas small.enviado,#filas small.esperando{display:block;margin-top:4px}
+}
+.ver-otras{display:block;margin-top:6px;padding:2px 8px;border-radius:999px;border:1px solid var(--azul);background:var(--azul-suave);color:var(--azul);font:800 12px var(--texto);cursor:pointer;white-space:nowrap}
+.ver-otras:hover{filter:brightness(1.1)}
+@media (max-width:820px){.ver-otras{padding:6px 10px}}
+dialog#otras{width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:1px solid var(--linea);border-radius:18px;background:var(--superficie);color:var(--tinta);padding:0;box-shadow:var(--sombra)}
+dialog#otras::backdrop{background:rgba(5,10,22,.72)}
+#otras .otras-cabeza{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--linea)}
+#otras h2{margin:0;font-size:17px}
+#otras .cerrar{border:1px solid var(--linea);background:var(--superficie-2);color:var(--tinta);border-radius:999px;padding:5px 14px;font:800 13px var(--texto);cursor:pointer}
+#otras-lista{padding:6px 18px 16px;overflow:auto;max-height:calc(100dvh - 110px)}
+#otras .otra{padding:12px 0;border-bottom:1px solid var(--linea)}
+#otras .otra:last-child{border-bottom:0}
+#otras .otra-cabeza{margin:0 0 8px;font-size:13.5px;color:var(--tinta-suave)}
+#otras .otra-cabeza b{color:var(--tinta)}
+#otras .otra-texto{margin:0 0 8px;white-space:pre-wrap}
+#otras .otra-texto small{display:block;font-weight:800;font-size:12px;color:var(--tinta-suave);text-transform:uppercase;letter-spacing:.03em}
+{% endblock %}
+{% block cuerpo %}
+{% include "_barra.html" %}
+<main class="contenido">
+  {% if error %}<p class="mensaje mensaje-error" role="alert">{{ error }}</p>{% endif %}
+  <div class="titulo-seccion">
+    <h1>Consultas</h1>
+    <p>De las líderes, desde la web · Se actualiza sola · Última: <span id="actualizado">{{ actualizado }}</span></p>
+  </div>
+  <p class="totales-consultas">Atendidas este mes: <b data-num="atendidas_mes">{{ resumen.atendidas_mes }}</b>
+    · mes pasado: <b data-num="atendidas_mes_pasado">{{ resumen.atendidas_mes_pasado }}</b>
+    <span>· La lista muestra las consultas de los últimos {{ dias_consultas }} días.</span></p>
+
+  <div class="tarjetas cuatro" role="group" aria-label="Filtrar por estado">
+    <button class="tarjeta" type="button" data-filtro="pendiente" aria-pressed="false"><span>Pendientes</span><b data-num="pendientes">{{ resumen.pendientes }}</b></button>
+    <button class="tarjeta" type="button" data-filtro="hoy" aria-pressed="false"><span>Llegaron hoy</span><b data-num="hoy">{{ resumen.hoy }}</b></button>
+    <button class="tarjeta" type="button" data-filtro="resuelta" aria-pressed="false"><span>Resueltas</span><b data-num="resueltas">{{ resumen.resueltas }}</b></button>
+    <button class="tarjeta" type="button" data-filtro="error" aria-pressed="false"><span>Con error</span><b data-num="error">{{ resumen.error }}</b></button>
+  </div>
+
+  <div class="herramientas">
+    <input class="buscar" id="buscar" type="search" placeholder="Buscar por nombre, usuario, ID de Sugo o texto" aria-label="Buscar">
+    <button class="orden" type="button" id="orden" aria-label="Cambiar el orden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+      <span id="orden-texto">Más nuevas primero</span>
+    </button>
+    <span class="cantidad" id="cantidad"></span>
+  </div>
+
+  <nav class="paginado paginado-arriba" aria-label="Páginas" hidden>
+    <button type="button" data-pagina="-1">← Anterior</button>
+    <span data-texto-pagina></span>
+    <button type="button" data-pagina="1">Siguiente →</button>
+  </nav>
+
+  <div class="tabla-caja">
+    <table>
+      <colgroup><col style="width:54px"><col style="width:18%"><col style="width:112px"><col style="width:26%">
+        <col style="width:118px"><col></colgroup>
+      <thead>
+        <tr><th>Fila</th><th>Persona</th><th>ID Sugo</th><th>Consulta</th><th>Estado</th><th>Respuesta</th></tr>
+      </thead>
+      <tbody id="filas">
+      {{ html|safe }}
+      </tbody>
+    </table>
+    <p class="vacio" id="vacio" hidden>No hay consultas con ese filtro.</p>
+  </div>
+  <nav class="paginado" aria-label="Páginas" hidden>
+    <button type="button" data-pagina="-1">← Anterior</button>
+    <span data-texto-pagina></span>
+    <button type="button" data-pagina="1">Siguiente →</button>
+  </nav>
+  <p class="aviso-flotante mensaje" id="aviso-flotante" role="status" hidden></p>
+  <dialog id="otras" aria-labelledby="otras-titulo">
+    <div class="otras-cabeza"><h2 id="otras-titulo">Otras consultas de este ID</h2>
+      <button class="cerrar" type="button">Cerrar</button></div>
+    <div id="otras-lista"></div>
+  </dialog>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+// Responder sin recargar: se guarda en la planilla y el bot la publica.
+var enviando = false;
+var avisoFlotante = document.getElementById("aviso-flotante");
+var temporizador = null;
+function avisar(texto, ok) {
+  avisoFlotante.textContent = texto;
+  avisoFlotante.className = "aviso-flotante mensaje " + (ok ? "mensaje-ok" : "mensaje-error");
+  avisoFlotante.hidden = false;
+  clearTimeout(temporizador);
+  temporizador = setTimeout(function () { avisoFlotante.hidden = true; }, ok ? 4000 : 8000);
+}
+var enCurso = 0;
+// Al responder o descartar, la fila sale enseguida del filtro (sin esperar a la planilla ni al bot).
+function ocultarSiNoCorresponde(fila) {
+  if (vista.filtro && vista.filtro !== "hoy" && fila.dataset.grupo !== vista.filtro) fila.hidden = true;
+}
+document.addEventListener("submit", function (e) {
+  var form = e.target;
+  if (!form.matches(".responder, .editar, .descartar, .restaurar")) return;
+  e.preventDefault();
+  if (form.dataset.mandando) return;  // ya se está mandando: Enter + "Enviar" no lo manda dos veces
+  if (form.respuesta && !form.respuesta.value.trim()) { form.respuesta.focus(); return; }
+  var datos = new FormData(form);      // antes de desactivar los campos (los desactivados no se mandan)
+  var fila = form.closest("tr");
+  var celdaEstado = fila.querySelector('[data-col="Estado"]');
+  var antes = {grupo: fila.dataset.grupo, estado: celdaEstado.innerHTML};
+  // Se refleja al instante: sale de "Pendientes" sin esperar a la planilla ni al bot.
+  if (form.matches(".editar")) {
+    var span = fila.querySelector(".respuesta");
+    antes.respuesta = span.textContent;
+    span.textContent = form.respuesta.value.trim();
+    span.hidden = false; form.hidden = true; fila.querySelector(".abrir-editar").hidden = false;
+  } else if (form.matches(".responder")) {
+    fila.dataset.grupo = "esperando";
+    celdaEstado.innerHTML = '<span class="estado estado-SIN">ENVIANDO</span>';
+  } else if (form.matches(".descartar")) {
+    fila.dataset.grupo = "descartada";
+    celdaEstado.innerHTML = '<span class="estado estado-DESCARTADA">DESCARTADA</span>';
+  } else {
+    fila.dataset.grupo = "pendiente";
+    celdaEstado.innerHTML = '<span class="estado estado-INCOMPLETO">PENDIENTE</span>';
+  }
+  form.dataset.mandando = "si";
+  fila.querySelectorAll("textarea, button").forEach(function (x) { x.disabled = true; });
+  fila.classList.add("ocupado");
+  ocultarSiNoCorresponde(fila);
+  enCurso++; enviando = true;
+  function deshacer() {
+    fila.dataset.grupo = antes.grupo; celdaEstado.innerHTML = antes.estado;
+    if (form.matches(".editar")) { fila.querySelector(".respuesta").textContent = antes.respuesta; abrirEdicion(fila, true); }
+    delete form.dataset.mandando;
+    fila.querySelectorAll("textarea, button").forEach(function (x) { x.disabled = false; });
+    fila.hidden = false;
+  }
+  fetch(form.action, {method: "POST", body: datos, credentials: "same-origin",
+                      headers: {"X-Pedido": "fetch", "Accept": "application/json"}})
+    .then(function (r) { if (r.redirected) { location.href = r.url; return null; } return r.json(); })
+    .then(function (d) { if (!d) return; avisar(d.mensaje, d.ok); if (!d.ok) deshacer(); })
+    .catch(function () { avisar("No hubo conexión. Probá de nuevo.", false); deshacer(); })
+    .then(function () {
+      fila.classList.remove("ocupado");
+      enCurso--; enviando = enCurso > 0;
+      if (!enviando) refrescar(true);
+    });
+});
+// Enter manda, Shift+Enter hace un salto de línea; la caja crece al escribir.
+document.addEventListener("keydown", function (e) {
+  if (e.target.matches && e.target.matches(".responder textarea") && e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault(); e.target.form.requestSubmit();
+  }
+});
+document.addEventListener("input", function (e) {
+  if (e.target.matches && e.target.matches(".responder textarea")) {
+    e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight + 2, 180) + "px";
+  }
+});
+
+// "Editar" muestra la caja con la respuesta actual; "Cancelar" la cierra sin cambiar nada.
+function abrirEdicion(fila, abrir) {
+  var form = fila.querySelector("form.editar");
+  if (!form) return;
+  form.hidden = !abrir;
+  fila.querySelector(".respuesta").hidden = abrir;
+  fila.querySelector(".abrir-editar").hidden = abrir;
+  if (abrir) {
+    var t = form.respuesta;
+    t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight + 2, 180) + "px";
+    t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+  } else {
+    form.respuesta.value = form.original.value;
+  }
+}
+document.addEventListener("click", function (e) {
+  if (!e.target.closest) return;
+  var b = e.target.closest(".abrir-editar, .cancelar-editar");
+  if (b) abrirEdicion(b.closest("tr"), b.matches(".abrir-editar"));
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && e.target.matches && e.target.matches(".editar textarea")) abrirEdicion(e.target.closest("tr"), false);
+});
+
+// "Ya consultada": muestra las otras consultas del mismo ID de Sugo que siguen en la base, con su respuesta.
+var dialogoOtras = document.getElementById("otras");
+document.addEventListener("click", function (e) {
+  if (!e.target.closest) return;
+  var b = e.target.closest(".ver-otras");
+  if (b) {
+    var id = b.closest("td").querySelector("[data-copiar]");
+    document.getElementById("otras-titulo").textContent = "Otras consultas del ID " + (id ? id.dataset.copiar : "");
+    var lista = document.getElementById("otras-lista");
+    lista.replaceChildren(b.nextElementSibling.content.cloneNode(true));
+    lista.scrollTop = 0;
+    dialogoOtras.showModal();
+    return;
+  }
+  if (e.target === dialogoOtras || e.target.closest("#otras .cerrar")) dialogoOtras.close();
+});
+
+// Tocar un ID de Sugo o un @usuario lo copia (para pegarlo en el teléfono con KDE Connect, por ejemplo).
+document.addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("[data-copiar]") : null;
+  if (!b) return;
+  var texto = b.dataset.copiar;
+  function listo() {
+    b.classList.add("copiado"); setTimeout(function () { b.classList.remove("copiado"); }, 1200);
+    avisar("Copiado: " + texto, true);
+  }
+  function aMano() {
+    var campo = document.createElement("textarea");
+    campo.value = texto; campo.style.position = "fixed"; campo.style.opacity = "0";
+    document.body.appendChild(campo); campo.select();
+    try { document.execCommand("copy"); listo(); } catch (err) { avisar("No pude copiar", false); }
+    campo.remove();
+  }
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(listo, aMano);
+  else aMano();
+});
+// Actualización automática cada 10 segundos (no pisa lo que estés escribiendo): solo llega la página
+// que se ve, y solo si cambió algo.
+function escribiendo() {
+  var a = document.activeElement;
+  if (document.querySelector("form.editar:not([hidden])")) return true;  // corrigiendo una respuesta
+  if (dialogoOtras.open) return true;  // mirando las consultas anteriores
+  return a && a.matches && a.matches(".responder textarea") && a.value.trim() !== "";
+}
+var URL_TABLA = "/admin/consultas/tabla";
+function puedeReemplazar() { return !enviando && !escribiendo(); }
+{% include "_tabla_paginada.html" %}
+function refrescar(forzar) {
+  if (enviando || (document.hidden && !forzar) || (escribiendo() && !forzar)) return;
+  pedirTabla();
+}
+setInterval(refrescar, 10000);
+document.addEventListener("visibilitychange", function () { if (!document.hidden) refrescar(); });
+</script>
+{% endblock %}

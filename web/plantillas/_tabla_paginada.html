@@ -1,0 +1,105 @@
+// Tabla paginada (la usan Altas y Consultas). El filtro, la búsqueda, el orden y la página se le piden
+// al servidor, que manda solo las filas de la página que se ve. Al actualizarse sola manda la "firma"
+// de lo que ya está en pantalla: si no cambió nada, el servidor no vuelve a mandar la tabla.
+// Antes de incluir esto, la página define URL_TABLA y puedeReemplazar() (si se puede redibujar ya).
+var vista = {{ vista|tojson }};
+var firma = {{ firma|tojson }};
+var buscar = document.getElementById("buscar");
+var pedidoActual = 0;
+buscar.value = vista.q;
+
+function mostrarVista() {
+  document.querySelectorAll("[data-filtro]").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.filtro === vista.filtro); });
+  document.getElementById("orden-texto").textContent = vista.orden === "viejas" ? "Más viejas primero" : "Más nuevas primero";
+  document.getElementById("orden").classList.toggle("al-reves", vista.orden === "viejas");
+}
+function mostrarPaginado(p) {
+  vista.pagina = p.pagina;
+  var filtrado = p.total !== p.todas ? " (hay " + p.todas + " en total)" : "";
+  document.getElementById("cantidad").textContent = p.total ? p.desde + "–" + p.hasta + " de " + p.total + filtrado : "0" + filtrado;
+  document.getElementById("vacio").hidden = p.total > 0;
+  document.querySelectorAll(".paginado").forEach(function (nav) {
+    nav.hidden = p.paginas <= 1;
+    nav.querySelector("[data-texto-pagina]").textContent = "Página " + p.pagina + " de " + p.paginas;
+    nav.querySelector('[data-pagina="-1"]').disabled = p.pagina <= 1;
+    nav.querySelector('[data-pagina="1"]').disabled = p.pagina >= p.paginas;
+  });
+}
+function direccion() {
+  var p = new URLSearchParams();
+  if (vista.filtro) p.set("filtro", vista.filtro);
+  if (vista.q) p.set("q", vista.q);
+  if (vista.orden === "viejas") p.set("orden", "viejas");
+  if (vista.pagina > 1) p.set("pagina", vista.pagina);
+  return p;
+}
+// cambio: cambió la vista (página, filtro, búsqueda u orden) -> se redibuja sí o sí.
+// actualizar: que el servidor lea la planilla en vez de la copia (después de una acción).
+function pedirTabla(opciones) {
+  opciones = opciones || {};
+  var p = direccion();
+  try { history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : "")); } catch (e) {}
+  if (!opciones.cambio) p.set("firma", firma);
+  if (opciones.actualizar) p.set("actualizar", "1");
+  var numero = ++pedidoActual;
+  var cuerpo = document.getElementById("filas");
+  if (opciones.cambio) cuerpo.classList.add("cargando");
+  return fetch(URL_TABLA + "?" + p, {credentials: "same-origin", headers: {"Accept": "application/json"}})
+    .then(function (r) {
+      if (r.redirected || r.status === 401) { location.reload(); return null; }  // se cerró la sesión
+      return r.ok ? r.json() : null;
+    })
+    .then(function (d) {
+      if (!d || numero !== pedidoActual) return;  // ya se pidió otra cosa: esta respuesta quedó vieja
+      document.getElementById("actualizado").textContent = d.actualizado;
+      if (d.sin_cambios) return;                  // no cambió nada, o hubo un error (no se borra la tabla)
+      if (!opciones.cambio && !puedeReemplazar()) return;
+      firma = d.firma;
+      cuerpo.innerHTML = d.html;
+      Object.keys(d.resumen).forEach(function (k) {
+        var b = document.querySelector('[data-num="' + k + '"]'); if (b) b.textContent = d.resumen[k];
+      });
+      mostrarPaginado(d.paginado);
+      if (opciones.cambio) {
+        var arriba = document.querySelector(".herramientas");
+        if (arriba.getBoundingClientRect().top < 0) arriba.scrollIntoView();
+      }
+    })
+    .catch(function () {})
+    .then(function () { if (numero === pedidoActual) cuerpo.classList.remove("cargando"); });
+}
+function cambiarVista(cambios) {
+  Object.keys(cambios).forEach(function (k) { vista[k] = cambios[k]; });
+  mostrarVista();
+  pedirTabla({cambio: true});
+}
+document.querySelectorAll("[data-filtro]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    cambiarVista({filtro: vista.filtro === b.dataset.filtro ? "" : b.dataset.filtro, pagina: 1});
+  });
+});
+var esperaBusqueda = null;
+buscar.addEventListener("input", function () {
+  clearTimeout(esperaBusqueda);
+  esperaBusqueda = setTimeout(function () {
+    var q = buscar.value.trim();
+    if (q !== vista.q) cambiarVista({q: q, pagina: 1});
+  }, 350);
+});
+// Orden: se recuerda en este navegador.
+document.getElementById("orden").addEventListener("click", function () {
+  var orden = vista.orden === "viejas" ? "nuevas" : "viejas";
+  try { localStorage.setItem("orden-" + location.pathname, orden); } catch (e) {}
+  cambiarVista({orden: orden, pagina: 1});
+});
+document.querySelectorAll(".paginado [data-pagina]").forEach(function (b) {
+  b.addEventListener("click", function () { cambiarVista({pagina: vista.pagina + Number(b.dataset.pagina)}); });
+});
+mostrarVista();
+mostrarPaginado({{ paginado|tojson }});
+(function () {
+  if (new URLSearchParams(location.search).has("orden")) return;
+  var guardado = null;
+  try { guardado = localStorage.getItem("orden-" + location.pathname); } catch (e) {}
+  if (guardado === "viejas" && vista.orden !== "viejas") cambiarVista({orden: "viejas", pagina: 1});
+})();

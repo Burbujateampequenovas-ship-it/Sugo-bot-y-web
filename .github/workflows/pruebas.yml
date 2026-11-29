@@ -1,0 +1,18 @@
+# Pruebas automáticas: corren en cada subida a "test" o "main" (y en los pull requests).
+# Si alguna falla, GitHub lo marca en rojo: no pases a "main" algo que esté en rojo.
+name: Pruebas
+on:
+  push:
+    branches: [test, main]
+  pull_request:
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt -r web/requirements.txt pytest
+      - run: pytest -q

@@ -1,0 +1,12 @@
+<div class="calendario">
+  {% for s in ["L", "M", "M", "J", "V", "S", "D"] %}<span class="cab">{{ s }}</span>{% endfor %}
+  {% for i in range(o.inicio_semana) %}<span></span>{% endfor %}
+  {% for d in o.dias %}
+  <button type="button" class="celda {{ 'vacia' if d.puntos is none else ('arriba' if d.llego else 'abajo') }} {{ 'es-hoy' if d.es_hoy }}"
+          data-dia="{{ d.dia }}" data-objetivo="{{ d.objetivo|round|int }}" data-puntos="{{ d.puntos if d.puntos is not none else '' }}"
+          data-etiqueta="{{ 'Hoy · ' if d.es_hoy }}{{ d.etiqueta }}" {{ 'disabled' if d.futuro }}
+          aria-label="{{ d.etiqueta }}: {{ (d.puntos|miles ~ ' diamantes') if d.puntos is not none else 'sin cargar' }}">
+    <b>{{ d.dia }}</b><small>{{ d.puntos|corto }}</small>
+  </button>
+  {% endfor %}
+</div>

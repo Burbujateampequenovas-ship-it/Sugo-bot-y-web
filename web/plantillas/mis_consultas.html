@@ -1,0 +1,455 @@
+{% extends "base.html" %}
+{% block titulo %}Mis consultas{% endblock %}
+{% block cabeza %}
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/logo-sn-192.png">
+<meta name="theme-color" content="#0b1222">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Supernovas">
+{% endblock %}
+{% block estilos %}
+.barra-chica{position:sticky;top:0;z-index:5;background:var(--superficie);border-bottom:1px solid var(--linea)}
+.barra-chica .dentro{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:720px;margin:0 auto;padding:10px 16px}
+.barra-chica .derecha{display:flex;align-items:center;gap:8px}
+.barra-chica form{margin:0}
+.barra-chica .logo{text-decoration:none}
+.pestanas{display:flex;gap:4px;margin-right:auto;margin-left:14px}
+.pestanas a{text-decoration:none;font-weight:800;font-size:15px;padding:8px 12px;border-radius:10px;background:var(--superficie-2);color:var(--tinta)}
+.contenido{max-width:720px;margin:0 auto;padding:22px 16px 56px}
+.saludo h1{font-size:24px}
+.saludo p{margin:6px 0 10px;color:var(--tinta-suave)}
+.saludo{margin-bottom:8px}
+dialog{width:min(420px,calc(100% - 32px));border:1px solid var(--linea);border-radius:20px;background:var(--superficie);color:var(--tinta);padding:22px 20px;box-shadow:var(--sombra)}
+dialog::backdrop{background:rgba(5,10,22,.72);backdrop-filter:blur(3px)}
+dialog h2{font-size:20px;margin-bottom:6px}
+dialog p{margin:0 0 16px;color:var(--tinta-suave);font-size:14.5px}
+dialog .boton{width:100%}
+.cancelar{display:block;margin:10px auto 0;background:none;border:0;color:var(--tinta-suave);font:700 14px var(--texto);text-decoration:underline;cursor:pointer}
+.pie-chica{text-align:center;margin-top:30px}
+.pie-chica button{background:none;border:0;color:var(--tinta-suave);font:700 13.5px var(--texto);text-decoration:underline;cursor:pointer}
+.caja{background:var(--superficie);border:1px solid var(--linea);border-radius:18px;padding:18px;margin-bottom:26px;box-shadow:var(--sombra)}
+.caja h2{font-size:18px;margin-bottom:12px}
+label{display:block;font-weight:800;font-size:14px;margin-bottom:5px}
+input,textarea,select{width:100%;border:1px solid var(--linea);border-radius:12px;background:var(--superficie-2);padding:10px 14px;font:inherit;color:var(--tinta)}
+input,select{min-height:46px;margin-bottom:14px}
+textarea{min-height:110px;resize:vertical;margin-bottom:6px}
+input:focus,textarea:focus,select:focus{border-color:var(--verde);outline:none}
+.contador{display:block;text-align:right;color:var(--tinta-suave);font-size:12.5px;margin-bottom:12px}
+.caja .boton{width:100%}
+.boton:disabled{opacity:.6;cursor:wait}
+.lista-titulo{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.lista-titulo h2{font-size:20px}
+.lista-titulo small{color:var(--tinta-suave);font-size:13px}
+.consulta-chica{background:var(--superficie);border:1px solid var(--linea);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.consulta-chica.lista{border-color:var(--verde)}
+.consulta-chica.cerrada{opacity:.7}
+.consulta-chica header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.cuando{color:var(--tinta-suave);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.estado{display:inline-block;font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.estado-OK{background:var(--verde-suave);color:var(--verde)}
+.estado-espera{background:var(--ambar-suave);color:var(--ambar)}
+.estado-gris{background:var(--gris-suave);color:var(--tinta-suave)}
+.texto{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.respuesta-chica{margin-top:10px;background:var(--verde-suave);border-radius:12px;padding:10px 12px}
+.respuesta-chica b{display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--verde)}
+.respuesta-chica p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nota-chica{margin:8px 0 0;color:var(--tinta-suave);font-size:13.5px}
+.buscar-id{width:100%;min-height:46px;margin-bottom:14px}
+.familias{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
+.familias[hidden]{display:none}
+.familias button{border:1px solid var(--linea);background:var(--superficie-2);color:var(--tinta);font:700 13.5px var(--texto);padding:7px 12px;border-radius:999px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.familias button[aria-pressed="true"]{background:var(--boton);border-color:var(--boton);color:var(--boton-texto)}
+.familia-tag{color:var(--tinta)}
+.opcional{font-weight:600;color:var(--tinta-suave)}
+.caja-avisos{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--azul-suave);color:var(--tinta);border:1px solid var(--linea);border-radius:16px;padding:12px 14px;margin-bottom:18px;font-size:14.5px}
+.caja-avisos[hidden],.caja-avisos [hidden]{display:none!important}
+.caja-avisos p{margin:0;flex:1 1 220px}
+.caja-avisos .acciones{display:flex;gap:8px;align-items:center}
+.caja-avisos .boton{min-height:38px;padding:6px 16px;width:auto}
+.ahora-no{background:none;border:0;color:var(--tinta-suave);font:700 13.5px var(--texto);text-decoration:underline;cursor:pointer}
+.consulta-chica.nueva{border-color:var(--verde);box-shadow:0 0 0 2px var(--verde)}
+.etiqueta-nueva{display:none;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--verde);color:var(--boton-texto);margin-right:6px}
+.consulta-chica.nueva .etiqueta-nueva{display:inline-block}
+.etiquetas{display:flex;align-items:center;flex-shrink:0;white-space:nowrap}
+.boton-leida{width:100%;margin-top:10px;min-height:40px}
+.anteriores{margin-top:10px;border-top:1px dashed var(--linea);padding-top:8px}
+.anteriores summary{cursor:pointer;font-weight:800;font-size:13.5px;color:var(--azul);padding:4px 0;list-style-position:inside}
+.anterior{margin-top:8px;background:var(--superficie-2);border-radius:12px;padding:10px 12px}
+.anterior p{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.anterior-cabeza{color:var(--tinta-suave);font-size:12.5px;font-weight:700;margin-bottom:4px!important}
+.anterior-cabeza b{color:var(--tinta)}
+.anterior-consulta{font-size:14px;color:var(--tinta-suave)}
+.anterior-respuesta{margin-top:6px!important}
+.anterior-respuesta b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--verde)}
+.leida-pie{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font-size:13px}
+.leida-ok{color:var(--tinta-suave);font-weight:700}
+.leida-pie .marcar-leida{background:none;border:0;color:var(--tinta-suave);font:700 13px var(--texto);text-decoration:underline;cursor:pointer;padding:4px 0}
+.marcar-leida:disabled{opacity:.6;cursor:wait}
+.sin-leer-barra{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--verde-suave);border:1px solid var(--verde);border-radius:14px;padding:10px 14px;margin-bottom:14px}
+.sin-leer-barra[hidden]{display:none}
+.sin-leer-barra p{margin:0;font-weight:800;color:var(--verde);flex:1 1 180px}
+.sin-leer-barra .acciones{display:flex;gap:8px;flex-wrap:wrap}
+.sin-leer-barra button{border:1px solid var(--verde);background:transparent;color:var(--verde);font:800 13.5px var(--texto);padding:7px 12px;border-radius:999px;cursor:pointer}
+.sin-leer-barra button[aria-pressed="true"]{background:var(--verde);color:var(--boton-texto)}
+.sin-leer-barra button:disabled{opacity:.6;cursor:wait}
+.sin-consultas{color:var(--tinta-suave);text-align:center;padding:24px 8px}
+.mensaje{border-radius:12px;padding:10px 14px;font-weight:700;font-size:14.5px}
+.mensaje-ok{background:var(--verde-suave);color:var(--verde)}
+.mensaje-error{background:var(--rojo-suave);color:var(--rojo)}
+.aviso-flotante{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;max-width:min(560px,calc(100% - 32px));box-shadow:var(--sombra);transition:opacity .3s}
+.aviso-flotante[hidden]{display:block;opacity:0;pointer-events:none}
+@media (max-width:420px){.logo span{display:none}}
+{% endblock %}
+{% block cuerpo %}
+<header class="barra-chica">
+  <div class="dentro">
+    <a class="logo" href="/consultas"><img src="/img/logo-sn-72.webp" alt="" width="34" height="34"><span>SUPER<b>NOVAS</b></span></a>
+    <nav class="pestanas" aria-label="Secciones"><a href="/consultas" aria-current="page">Consultas</a></nav>
+    <div class="derecha">
+      <button class="tema" type="button" data-cambiar-tema aria-label="Cambiar entre modo claro y oscuro">
+        <svg class="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <form method="post" action="/consultas/salir"><button class="boton boton-borde" type="submit">Salir</button></form>
+    </div>
+  </div>
+</header>
+<main class="contenido">
+  <div class="saludo">
+    <h1>Hola, {{ cuenta.nombre }}</h1>
+    <p>Escribinos tu consulta y te respondemos en esta misma página.</p>
+  </div>
+  <div class="caja-avisos" id="caja-avisos" data-clave="{{ clave_avisos }}" hidden>
+    <p data-modo="activar">🔔 Activá los avisos y te llega una notificación al celular cuando te respondemos.</p>
+    <p data-modo="iphone">🔔 Para recibir avisos en iPhone: tocá <b>Compartir</b> → <b>Agregar a inicio</b> y abrí Supernovas desde ese ícono.</p>
+    <p data-modo="bloqueados">🔕 Los avisos están bloqueados. Para activarlos, permití las notificaciones de esta página en la configuración del navegador.</p>
+    <div class="acciones">
+      <button class="boton boton-principal" type="button" id="activar-avisos" data-modo="activar">Activar avisos</button>
+      <button class="ahora-no" type="button" data-ahora-no>Ahora no</button>
+    </div>
+  </div>
+  <dialog id="dialogo-clave" data-obligatorio="{{ 'si' if cuenta.clave_temporal else 'no' }}" aria-labelledby="titulo-clave">
+    <form id="form-clave" method="post" action="/consultas/clave">
+      {% if cuenta.clave_temporal %}
+      <h2 id="titulo-clave">Elegí tu contraseña</h2>
+      <p>La que te dimos es temporal. Elegí una tuya para seguir: es la que vas a usar de ahora en más.</p>
+      {% else %}
+      <h2 id="titulo-clave">Cambiar contraseña</h2>
+      <p>Si no te acordás la actual, pedile a tu reclutador que te la restablezca.</p>
+      {% endif %}
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <input type="text" name="usuario" value="{{ cuenta.usuario }}" autocomplete="username" hidden>
+      {% if not cuenta.clave_temporal %}
+      <label for="actual">Contraseña actual</label>
+      <input id="actual" name="actual" type="password" autocomplete="current-password" required>
+      {% endif %}
+      <label for="nueva-clave">Contraseña nueva</label>
+      <input id="nueva-clave" name="nueva" type="password" autocomplete="new-password" required maxlength="200">
+      <label for="repetida">Repetila</label>
+      <input id="repetida" name="repetida" type="password" autocomplete="new-password" required maxlength="200">
+      <button class="boton boton-principal" type="submit" id="guardar-clave">Guardar contraseña</button>
+      {% if not cuenta.clave_temporal %}<button class="cancelar" type="button" id="cancelar-clave">Cancelar</button>{% endif %}
+    </form>
+  </dialog>
+
+  <section class="caja">
+    <h2>Nueva consulta</h2>
+    <form id="nueva" method="post" action="/consultas/nueva">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <label for="id_sugo">ID Sugo</label>
+      <input id="id_sugo" name="id_sugo" inputmode="numeric" autocomplete="off" maxlength="12" required
+             pattern="\s*\d{8,10}\s*" value="{{ cuenta.id_sugo }}">
+      <label for="familia">Familia <span class="opcional">(opcional)</span></label>
+      <select id="familia" name="familia">
+        <option value="">Sin familia</option>
+        {% for f in familias %}<option>{{ f }}</option>{% endfor %}
+      </select>
+      <label for="consulta">Tu consulta</label>
+      <textarea id="consulta" name="consulta" maxlength="{{ max_largo }}" required></textarea>
+      <span class="contador" id="contador"></span>
+      <button class="boton boton-principal" type="submit" id="enviar">Enviar consulta</button>
+    </form>
+  </section>
+
+  <div class="lista-titulo">
+    <h2>Mis consultas</h2>
+    <small>Se actualiza sola</small>
+  </div>
+  <div class="sin-leer-barra" id="sin-leer-barra" hidden>
+    <p id="cuantas-sin-leer"></p>
+    <div class="acciones">
+      <button type="button" id="ver-sin-leer" aria-pressed="false">Ver solo sin leer</button>
+      <button type="button" id="leer-todas">Marcar todas como leídas</button>
+    </div>
+  </div>
+  <input class="buscar-id" id="buscar-id" type="search" inputmode="numeric" autocomplete="off" placeholder="Buscar por ID" aria-label="Buscar por ID Sugo">
+  <div class="familias" id="familias" role="group" aria-label="Filtrar por familia" hidden></div>
+  <p class="sin-consultas" id="sin-resultados" hidden>No hay consultas con ese filtro.</p>
+  <div id="lista">
+  {% include "_mis_consultas_filas.html" %}
+  </div>
+  {% if not cuenta.clave_temporal %}
+  <div class="pie-chica"><button type="button" id="abrir-clave">Cambiar contraseña</button></div>
+  {% endif %}
+  <p class="aviso-flotante mensaje" id="aviso" role="status" hidden></p>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+var aviso = document.getElementById("aviso"), reloj = null;
+function avisar(texto, ok) {
+  aviso.textContent = texto; aviso.className = "aviso-flotante mensaje " + (ok ? "mensaje-ok" : "mensaje-error");
+  aviso.hidden = false; clearTimeout(reloj); reloj = setTimeout(function () { aviso.hidden = true; }, ok ? 4000 : 8000);
+}
+var firma = "{{ firma }}";
+var lista = document.getElementById("lista");
+function poner(d) {
+  if (!d.firma || d.firma === firma) return;
+  // Las "Respuestas anteriores" que tenía abiertas siguen abiertas al actualizarse la lista.
+  var abiertas = [].map.call(lista.querySelectorAll("details.anteriores[open]"), function (x) { return x.closest("article").dataset.clave; });
+  firma = d.firma; lista.innerHTML = d.html;
+  abiertas.forEach(function (c) { var x = lista.querySelector('article[data-clave="' + c + '"] details.anteriores'); if (x) x.open = true; });
+  armarFamilias(); filtrar();
+}
+// Lo que se guarda en este navegador (si el navegador no deja, la página anda igual).
+function leerGuardado(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+// Familias: botones para filtrar (se arman con las familias que aparecen en sus consultas).
+var cajaFamilias = document.getElementById("familias");
+var campoFamilia = document.getElementById("familia");
+var SIN = "-sin-familia-";                  // valor del botón "Sin familia"
+var familiaElegida = "";                // "" = todas
+function clave(f) { return f.trim().toLowerCase(); }
+function armarFamilias() {
+  var vistas = {}, nombres = [], haySin = false;
+  lista.querySelectorAll("article[data-id]").forEach(function (t) {
+    var f = t.dataset.familia || "";
+    if (!f) { haySin = true; return; }
+    if (!vistas[clave(f)]) { vistas[clave(f)] = 1; nombres.push(f); }
+  });
+  var orden = {{ familias|tojson }}.map(clave);   // mismo orden que la lista de familias
+  function lugar(n) { var i = orden.indexOf(clave(n)); return i < 0 ? 99 : i; }
+  nombres.sort(function (a, b) { return lugar(a) - lugar(b) || a.localeCompare(b, "es"); });
+  if (familiaElegida && familiaElegida !== SIN && !vistas[familiaElegida]) familiaElegida = "";
+  if (familiaElegida === SIN && !haySin) familiaElegida = "";
+  cajaFamilias.innerHTML = "";
+  cajaFamilias.hidden = !nombres.length;
+  if (!nombres.length) { familiaElegida = ""; return; }
+  var opciones = [["", "Todas"]].concat(nombres.map(function (n) { return [clave(n), n]; }));
+  if (haySin) opciones.push([SIN, "Sin familia"]);
+  opciones.forEach(function (o) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = o[1]; b.title = o[1];
+    b.setAttribute("aria-pressed", o[0] === familiaElegida ? "true" : "false");
+    b.addEventListener("click", function () { familiaElegida = o[0]; armarFamilias(); filtrar(); });
+    cajaFamilias.appendChild(b);
+  });
+}
+// Filtros: por ID (deja las que contienen lo escrito) y por familia (se mantienen al actualizarse la lista).
+var soloSinLeer = false;               // botón "Ver solo sin leer"
+var buscarId = document.getElementById("buscar-id"), sinResultados = document.getElementById("sin-resultados");
+function filtrar() {
+  var q = buscarId.value.replace(/\D/g, "");
+  var tarjetas = lista.querySelectorAll("article[data-id]"), vistas = 0;
+  tarjetas.forEach(function (t) {
+    var f = clave(t.dataset.familia || "");
+    var ok = (!q || t.dataset.id.indexOf(q) >= 0) &&
+             (!familiaElegida || (familiaElegida === SIN ? !f : f === familiaElegida)) &&
+             (!soloSinLeer || t.hasAttribute("data-sin-leer"));
+    t.hidden = !ok; if (ok) vistas++;
+  });
+  sinResultados.hidden = !((q || familiaElegida || soloSinLeer) && tarjetas.length && !vistas);
+}
+buscarId.addEventListener("input", filtrar);
+// La última familia que usó queda puesta para la próxima consulta.
+var ultima = leerGuardado("ultima-familia");
+if ([].some.call(campoFamilia.options, function (o) { return o.value === ultima; })) campoFamilia.value = ultima;
+armarFamilias(); filtrar();
+function sesionCerrada(r) { if (r.status === 401) { location.href = "/consultas/ingresar"; return true; } return false; }
+
+var form = document.getElementById("nueva"), boton = document.getElementById("enviar");
+var texto = document.getElementById("consulta"), contador = document.getElementById("contador");
+function contar() { contador.textContent = texto.value.length + " / " + texto.maxLength; }
+texto.addEventListener("input", contar); contar();
+form.addEventListener("submit", function (e) {
+  e.preventDefault();
+  if (boton.disabled) return;           // ya se está mandando
+  boton.disabled = true; boton.textContent = "Enviando…";
+  fetch(form.action, {method: "POST", body: new FormData(form), credentials: "same-origin",
+                      headers: {"X-Pedido": "fetch", "Accept": "application/json"}})
+    .then(function (r) { if (sesionCerrada(r)) return null; return r.json(); })
+    .then(function (d) {
+      if (!d) return;
+      avisar(d.mensaje, d.ok);
+      if (d.ok) { guardar("ultima-familia", campoFamilia.value); texto.value = ""; contar(); poner(d); }
+    })
+    .catch(function () { avisar("No hubo conexión. Probá de nuevo.", false); })
+    .then(function () { boton.disabled = false; boton.textContent = "Enviar consulta"; });
+});
+
+var dialogo = document.getElementById("dialogo-clave");
+var obligatorio = dialogo.dataset.obligatorio === "si";
+var formClave = document.getElementById("form-clave"), botonClave = document.getElementById("guardar-clave");
+// La primera vez (contraseña temporal) no se puede cerrar sin elegir una.
+dialogo.addEventListener("cancel", function (e) { if (obligatorio) e.preventDefault(); });
+// Algunos navegadores igual la cierran con Escape o "atrás": si todavía no eligió, se vuelve a abrir.
+dialogo.addEventListener("close", function () { if (obligatorio) dialogo.showModal(); });
+if (obligatorio) { dialogo.showModal(); document.getElementById("nueva-clave").focus(); }
+var abrir = document.getElementById("abrir-clave");
+if (abrir) abrir.addEventListener("click", function () { formClave.reset(); dialogo.showModal(); });
+var cancelar = document.getElementById("cancelar-clave");
+if (cancelar) cancelar.addEventListener("click", function () { dialogo.close(); });
+formClave.addEventListener("submit", function (e) {
+  e.preventDefault();
+  if (botonClave.disabled) return;
+  botonClave.disabled = true;
+  fetch(formClave.action, {method: "POST", body: new FormData(formClave), credentials: "same-origin",
+                           headers: {"X-Pedido": "fetch", "Accept": "application/json"}})
+    .then(function (r) { if (sesionCerrada(r)) return null; return r.json(); })
+    .then(function (d) {
+      if (!d) return;
+      avisar(d.mensaje, d.ok);
+      if (d.ok && obligatorio) { obligatorio = false; location.reload(); return; }   // ya tiene la suya: la página normal
+      if (d.ok) { formClave.reset(); dialogo.close(); }
+    })
+    .catch(function () { avisar("No hubo conexión. Probá de nuevo.", false); })
+    .then(function () { botonClave.disabled = false; });
+});
+
+function refrescar() {
+  if (document.hidden) return;
+  fetch("/consultas/lista?firma=" + encodeURIComponent(firma), {credentials: "same-origin", headers: {"X-Pedido": "fetch", "Accept": "application/json"}})
+    .then(function (r) { if (sesionCerrada(r)) return null; return r.ok ? r.json() : null; })
+    .then(function (d) { if (d) poner(d); })
+    .catch(function () {});
+}
+setInterval(refrescar, 15000);
+document.addEventListener("visibilitychange", refrescar);
+
+// ---- Respuestas sin leer: quedan marcadas (guardado en la base, sirve en cualquier celular) ----
+// hasta que la líder toca "Marcar como leída". Número en la pestaña y un sonido cuando llega una nueva.
+var tituloBase = document.title;
+var barraSinLeer = document.getElementById("sin-leer-barra"), textoSinLeer = document.getElementById("cuantas-sin-leer");
+var verSinLeer = document.getElementById("ver-sin-leer"), leerTodas = document.getElementById("leer-todas");
+function sinLeer() { return Array.prototype.map.call(lista.querySelectorAll("article[data-sin-leer]"), function (a) { return a.dataset.clave; }); }
+var sinLeerAntes = sinLeer();
+function sonar() {
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.18].forEach(function (t, i) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = i ? 1046 : 784; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.25);
+      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.3);
+    });
+  } catch (e) {}
+}
+function mostrarSinLeer(conSonido) {
+  var ahora = sinLeer();
+  var llegaron = ahora.some(function (c) { return sinLeerAntes.indexOf(c) < 0; });
+  if (llegaron && conSonido) sonar();
+  sinLeerAntes = ahora;
+  var n = ahora.length;
+  document.title = n ? "(" + n + ") " + tituloBase : tituloBase;
+  barraSinLeer.hidden = !n;
+  textoSinLeer.textContent = n === 1 ? "Tenés 1 respuesta sin leer" : "Tenés " + n + " respuestas sin leer";
+  if (!n && soloSinLeer) { soloSinLeer = false; filtrar(); }
+  verSinLeer.setAttribute("aria-pressed", soloSinLeer ? "true" : "false");
+}
+var ponerAntes = poner;
+poner = function (d) {
+  var antes = firma;
+  ponerAntes(d);
+  if (firma !== antes) mostrarSinLeer(true);
+};
+mostrarSinLeer(false);
+verSinLeer.addEventListener("click", function () {
+  soloSinLeer = !soloSinLeer; filtrar(); mostrarSinLeer(false);
+  if (soloSinLeer) lista.scrollIntoView({behavior: "smooth", block: "start"});
+});
+function marcar(datos, boton) {
+  datos.append("csrf", form.elements.csrf.value);
+  boton.disabled = true;
+  fetch("/consultas/leida", {method: "POST", body: datos, credentials: "same-origin",
+                             headers: {"X-Pedido": "fetch", "Accept": "application/json"}})
+    .then(function (r) { if (sesionCerrada(r)) return null; return r.json(); })
+    .then(function (d) {
+      if (!d) return;
+      if (d.ok) poner(d); else avisar(d.mensaje, false);
+    })
+    .catch(function () { avisar("No hubo conexión. Probá de nuevo.", false); })
+    .then(function () { boton.disabled = false; });
+}
+lista.addEventListener("click", function (e) {
+  var boton = e.target.closest(".marcar-leida");
+  if (!boton) return;
+  var tarjeta = boton.closest("article");
+  var datos = new FormData();
+  datos.append("pestana", tarjeta.dataset.pestana); datos.append("fila", tarjeta.dataset.fila);
+  datos.append("leida", boton.dataset.leida);
+  marcar(datos, boton);
+});
+leerTodas.addEventListener("click", function () {
+  var datos = new FormData();
+  datos.append("todas", "si");
+  marcar(datos, leerTodas);
+});
+
+// ---- Avisos al celular (aunque la página esté cerrada) ----
+var cajaAvisos = document.getElementById("caja-avisos");
+var clavePublica = cajaAvisos.dataset.clave;
+function base64aBytes(b) {
+  var relleno = "=".repeat((4 - b.length % 4) % 4), s = atob((b + relleno).replace(/-/g, "+").replace(/_/g, "/"));
+  var bytes = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i); return bytes;
+}
+var esIphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+var instalada = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+var hayPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+function mostrarCaja(modo) {
+  cajaAvisos.hidden = !modo;
+  cajaAvisos.querySelectorAll("[data-modo]").forEach(function (el) { el.hidden = el.dataset.modo !== modo; });
+}
+function avisarAlServidor(sus) {
+  var datos = new FormData();
+  datos.append("csrf", form.csrf.value); datos.append("suscripcion", JSON.stringify(sus));
+  return fetch("/consultas/avisos", {method: "POST", body: datos, credentials: "same-origin",
+                                     headers: {"X-Pedido": "fetch", "Accept": "application/json"}})
+    .then(function (r) { return r.json(); });
+}
+function suscribir(registro) {
+  return registro.pushManager.getSubscription().then(function (s) {
+    return s || registro.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: base64aBytes(clavePublica)});
+  }).then(function (s) { return avisarAlServidor(s.toJSON()); });
+}
+var ahoraNo = false;
+try { ahoraNo = Date.now() < parseInt(localStorage.getItem("avisos-ahora-no") || "0", 10); } catch (e) {}
+if (hayPush) {
+  navigator.serviceWorker.register("/sw.js").then(function (registro) {
+    if (Notification.permission === "granted") { suscribir(registro).catch(function () {}); mostrarCaja(""); }
+    else if (Notification.permission === "denied") mostrarCaja(ahoraNo ? "" : "bloqueados");
+    else mostrarCaja(ahoraNo ? "" : "activar");
+  }).catch(function () { mostrarCaja(""); });
+} else if (esIphone && !instalada) {
+  mostrarCaja(ahoraNo ? "" : "iphone");
+}
+document.getElementById("activar-avisos").addEventListener("click", function () {
+  var boton = this; boton.disabled = true;
+  Notification.requestPermission().then(function (permiso) {
+    if (permiso !== "granted") { mostrarCaja("bloqueados"); return; }
+    return navigator.serviceWorker.ready.then(suscribir).then(function (d) {
+      if (d && d.ok) { mostrarCaja(""); avisar("¡Listo! Te avisamos al celular cuando te respondamos.", true); }
+      else avisar("No se pudieron activar los avisos. Probá de nuevo.", false);
+    });
+  }).catch(function () { avisar("No se pudieron activar los avisos en este navegador.", false); })
+    .then(function () { boton.disabled = false; });
+});
+cajaAvisos.querySelectorAll("[data-ahora-no]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    try { localStorage.setItem("avisos-ahora-no", String(Date.now() + 7 * 24 * 3600 * 1000)); } catch (e) {}
+    mostrarCaja("");
+  });
+});
+</script>
+{% endblock %}

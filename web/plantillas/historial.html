@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block titulo %}Historial{% endblock %}
+{% block estilos %}
+{% include "_estilos_panel.html" %}
+.caja{background:var(--superficie);border:1px solid var(--linea);border-radius:16px;padding:16px 18px;margin-bottom:18px}
+.caja h2{font-size:18px;margin-bottom:6px}
+.caja p{margin:0 0 12px;color:var(--tinta-suave);font-size:14.5px}
+.busqueda{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.busqueda input{flex:1 1 260px;min-height:44px;border:1px solid var(--linea);border-radius:12px;background:var(--superficie);padding:9px 12px;font:600 15px var(--texto);color:var(--tinta)}
+.busqueda input:focus{border-color:var(--verde);outline:none}
+.nombre small{display:block;color:var(--tinta-suave);font-size:12.5px;font-weight:600}
+.etiqueta{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:800;background:var(--superficie-2);color:var(--tinta-suave)}
+.etiqueta.si{background:var(--verde);color:#fff}
+.cargar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cargar input[type=file]{font:600 14px var(--texto);color:var(--tinta)}
+.vacio{padding:16px;color:var(--tinta-suave)}
+{% endblock %}
+{% block cuerpo %}
+{% include "_barra.html" %}
+<main class="contenido">
+  {% if error %}<p class="mensaje mensaje-error" role="alert">{{ error }}</p>{% endif %}
+  {% if aviso %}<p class="mensaje mensaje-ok" role="status">{{ aviso }}</p>{% endif %}
+  <div class="titulo-seccion">
+    <h1>Historial de antes del bot</h1>
+    <p>Chats de Telegram desde octubre 2022 · {{ resumen.chats }} chats, {{ resumen.con_alta }} con alta, {{ resumen.ids }} IDs de Sugo</p>
+  </div>
+
+  <form class="busqueda" method="get" action="/admin/historial" role="search">
+    <input name="q" type="search" value="{{ buscado }}" maxlength="60" autofocus
+           placeholder="ID de Sugo, ID de Telegram o nombre…" aria-label="Buscar en el historial">
+    <button class="boton boton-principal" type="submit">Buscar</button>
+  </form>
+
+  {% if buscado %}
+  <div class="tabla-caja">
+    <table>
+      <colgroup><col style="width:30%"><col style="width:150px"><col style="width:110px"><col style="width:110px"><col></colgroup>
+      <thead><tr><th>Chat de Telegram</th><th>ID Sugo (OCR)</th><th>Alta</th><th>Último msj.</th><th>En el bot</th></tr></thead>
+      <tbody>
+      {% for r in resultados %}
+        <tr>
+          <td class="nombre"><b>{{ r.nombre or '(sin nombre)' }}</b><small>ID Telegram {{ r.id_telegram }} · desde {{ r.primer_mensaje }}</small></td>
+          <td class="num" data-col="ID Sugo (OCR)">{{ r.ids_sugo|join(', ') or '—' }}</td>
+          <td class="num" data-col="Alta">{% if r.fecha_alta %}<span class="etiqueta si">{{ r.fecha_alta }}</span>{% else %}<span class="etiqueta">sin alta</span>{% endif %}</td>
+          <td class="num" data-col="Último msj.">{{ r.ultimo_mensaje }}</td>
+          <td data-col="En el bot">{{ 'Sí, está en Altas' if r.en_altas else 'No' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if not resultados %}<p class="vacio">No encontré nada con «{{ buscado }}».</p>
+    {% elif resultados|length >= 50 %}<p class="vacio">Se muestran los primeros 50: buscá algo más preciso.</p>{% endif %}
+  </div>
+  <p style="color:var(--tinta-suave);font-size:13px;margin-top:8px">Las IDs de Sugo se leyeron de las capturas con un programa (OCR) y pueden tener algún número mal: confirmalo en el chat antes de usarlas.</p>
+  {% endif %}
+
+  <section class="caja" style="margin-top:24px">
+    <h2>Cargar o actualizar el historial</h2>
+    <p>Subí el archivo <b>historial.json.gz</b> que armó la PC desde la exportación de Telegram. Reemplaza todo el historial anterior.</p>
+    <form class="cargar" method="post" action="/admin/historial/cargar" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <input type="file" name="archivo" accept=".gz" required aria-label="Archivo del historial">
+      <button class="boton boton-borde" type="submit">Cargar</button>
+    </form>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+if (location.pathname !== "/admin/historial") history.replaceState(null, "", "/admin/historial");
+</script>
+{% endblock %}

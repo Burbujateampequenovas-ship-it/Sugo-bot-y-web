@@ -1,0 +1,8 @@
+python-telegram-bot>=22.0,<23
+anthropic>=0.75
+google-auth>=2.0,<3   # Google Calendar (capacitaciones y AFOMYS)
+python-dotenv>=1.0
+tzdata>=2024.1
+requests>=2.31
+SQLAlchemy>=2.0,<2.1
+psycopg[binary]>=3.2,<4

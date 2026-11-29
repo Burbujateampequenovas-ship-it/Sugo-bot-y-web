@@ -1,0 +1,37 @@
+{% for f in filas %}
+  <article data-id="{{ f.id_sugo }}" data-familia="{{ f.familia or '' }}" data-clave="{{ f.pestana }}-{{ f.fila }}" data-pestana="{{ f.pestana }}" data-fila="{{ f.fila }}"{% if f.estado == 'RESUELTA' %} data-resuelta{% if not f.leida %} data-sin-leer{% endif %}{% endif %} class="consulta-chica {{ 'lista' if f.estado == 'RESUELTA' else ('cerrada' if f.estado == 'DESCARTADA' else 'espera') }}{% if f.estado == 'RESUELTA' and not f.leida %} nueva{% endif %}">
+    <header>
+      <span class="cuando">{{ f.cuando }} · ID {{ f.id_sugo }}{% if f.familia %} · <span class="familia-tag">{{ f.familia }}</span>{% endif %}</span>
+      {% if f.estado == 'RESUELTA' %}<span class="etiquetas">{% if not f.leida %}<span class="etiqueta-nueva">Sin leer</span>{% endif %}<span class="estado estado-OK">Respondida</span></span>
+      {% elif f.estado == 'DESCARTADA' %}<span class="estado estado-gris">Cerrada</span>
+      {% else %}<span class="estado estado-espera">En espera</span>{% endif %}
+    </header>
+    <p class="texto">{{ f.consulta }}</p>
+    {% if f.estado == 'RESUELTA' %}
+    <div class="respuesta-chica"><b>Respuesta</b><p>{{ f.respuesta }}</p></div>
+    {% if f.leida %}
+    <div class="leida-pie"><span class="leida-ok">✓ Leída</span><button type="button" class="marcar-leida" data-leida="no">Marcar como no leída</button></div>
+    {% else %}
+    <button type="button" class="boton boton-principal marcar-leida boton-leida" data-leida="si">✓ Marcar como leída</button>
+    {% endif %}
+    {% elif f.estado == 'DESCARTADA' %}
+    <p class="nota-chica">La cerramos porque estaba repetida: la respuesta está en tu otra consulta.</p>
+    {% else %}
+    <p class="nota-chica">Ya la recibimos. La respuesta te aparece acá.</p>
+    {% endif %}
+    {% if f.anteriores %}
+    <details class="anteriores">
+      <summary>Respuestas anteriores de este ID ({{ f.anteriores|length }})</summary>
+      {% for o in f.anteriores %}
+      <div class="anterior">
+        <p class="anterior-cabeza">Consultó <b>{{ 'vos' if o.mia else o.quien }}</b> el {{ o.cuando }}{% if o.respondido %} · respondida el {{ o.respondido }}{% endif %}</p>
+        <p class="anterior-consulta">{{ o.consulta }}</p>
+        <p class="anterior-respuesta"><b>Respuesta</b>{{ o.respuesta }}</p>
+      </div>
+      {% endfor %}
+    </details>
+    {% endif %}
+  </article>
+{% else %}
+  <p class="sin-consultas">Todavía no hiciste consultas. Cuando mandes una, aparece acá con su respuesta.</p>
+{% endfor %}
