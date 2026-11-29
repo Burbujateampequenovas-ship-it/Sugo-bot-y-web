@@ -5,7 +5,7 @@
                    + ([('usuarios', '/admin/usuarios', 'Usuarios')] if ver_usuarios() else []) %}
 <header class="barra">
   <div class="dentro">
-    <a class="logo" href="/admin"><img src="/img/logo-sn-72.webp" alt="" width="34" height="34"><span>SUPER<b>NOVAS</b></span></a>
+    <a class="logo" href="/admin">{% if con_logo %}<img src="/img/logo-sn-72.webp" alt="" width="34" height="34">{% endif %}<span>{{ marca_barra }}</span></a>
     {% for clave, ruta, nombre in secciones if clave == seccion %}<span class="seccion-actual">{{ nombre }}</span>{% endfor %}
     <nav class="pestanas" id="menu-secciones" aria-label="Secciones del panel">
       {% for clave, ruta, nombre in secciones %}

@@ -4,8 +4,8 @@ self.addEventListener("push", function (e) {
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = {texto: e.data ? e.data.text() : ""}; }
   e.waitUntil(self.registration.showNotification(d.titulo || "Supernovas", {
     body: d.texto || "Te respondimos tu consulta.",
-    icon: "/img/logo-sn-192.png",
-    badge: "/img/logo-sn-64.png",
+    icon: d.logo === false ? undefined : "/img/logo-sn-192.png",
+    badge: d.logo === false ? undefined : "/img/logo-sn-64.png",
     tag: "respuestas",          // un aviso nuevo reemplaza al anterior en vez de apilarse
     renotify: true,
     data: {url: d.url || "/consultas"}

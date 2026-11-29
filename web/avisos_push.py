@@ -32,7 +32,8 @@ def _b64(datos: bytes) -> str:
 
 
 class Avisos:
-    def __init__(self, secreto: str, db, zona) -> None:
+    def __init__(self, secreto: str, db, zona, marca: str = "Supernovas", con_logo: bool = True) -> None:
+        self.marca, self.con_logo = marca, con_logo
         self._db = db
         self._zona = zona
         semilla = int.from_bytes(hashlib.sha256(("avisos-push|" + secreto).encode()).digest(), "big")
@@ -75,7 +76,7 @@ class Avisos:
                     p[1] = min(p[1], ahora)
                 continue
             texto = "Te respondimos tu consulta." if cantidad == 1 else f"Te respondimos {cantidad} consultas."
-            if self._mandar(usuario, {"titulo": "Supernovas", "texto": texto, "url": "/consultas"}):
+            if self._mandar(usuario, {"titulo": self.marca, "texto": texto, "url": "/consultas", "logo": self.con_logo}):
                 self._db.registrar_aviso(usuario, momento)
                 enviados.append((usuario, texto))
         return enviados

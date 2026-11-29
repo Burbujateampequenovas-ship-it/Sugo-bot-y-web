@@ -35,6 +35,7 @@ from pathlib import Path
 
 from flask import (Flask, abort, flash, g, get_flashed_messages, jsonify, redirect, render_template, request,
                    session, url_for)
+from markupsafe import Markup
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import avisos_push
@@ -72,6 +73,11 @@ SIGUIENTE_VALIDO = re.compile(r"/admin(/[A-Za-z0-9_\-]+)*/?")  # a dónde se pue
 # "Usuarios" y quien lo abre elige su usuario y contraseña. Apagado = como siempre (solo crear_usuario.py).
 REGISTRO_INVITACIONES = os.getenv("REGISTRO_INVITACIONES", "").strip().lower() in ("1", "true", "si", "sí", "on")
 HORAS_INVITACION = 48
+# Marca: la misma web sirve para otras agencias. Sin estas variables, queda como Supernovas.
+MARCA = os.getenv("MARCA", "").strip() or "Supernovas"
+CON_LOGO = os.getenv("MARCA_LOGO", "").strip().lower() not in ("0", "false", "no", "off")
+# Página pública (inicio, privacidad, términos): son de Supernovas. Apagada = esas direcciones dan 404.
+SITIO_PUBLICO = os.getenv("SITIO_PUBLICO", "").strip().lower() not in ("0", "false", "no", "off")
 LARGO_MINIMO_CLAVE_REGISTRO = 10
 
 
@@ -219,6 +225,10 @@ def _csrf_valido() -> bool:
 
 
 app.jinja_env.globals["csrf"] = _token_csrf
+app.jinja_env.globals["marca"] = MARCA
+app.jinja_env.globals["con_logo"] = CON_LOGO
+# El nombre en la barra: Supernovas con su estilo de siempre; otra marca, tal cual.
+app.jinja_env.globals["marca_barra"] = (Markup("SUPER<b>NOVAS</b>") if MARCA == "Supernovas" else MARCA)
 app.jinja_env.globals["ver_usuarios"] = lambda: REGISTRO_INVITACIONES and es_dueno(_usuario_de_la_sesion())
 
 
@@ -337,6 +347,8 @@ def _guardar_visitas() -> None:
 
 @app.get("/")
 def inicio():
+    if not SITIO_PUBLICO:
+        abort(404)
     agente = request.headers.get("User-Agent", "")
     if not ES_ROBOT.search(agente) and request.method == "GET":
         _sumar("visitas")
@@ -352,11 +364,15 @@ _PAGINA_TERMINOS = (CARPETA / "publico" / "terminos.html").read_bytes()
 
 @app.get("/privacidad")
 def privacidad():
+    if not SITIO_PUBLICO:
+        abort(404)
     return app.response_class(_PAGINA_PRIVACIDAD, mimetype="text/html")
 
 
 @app.get("/terminos")
 def terminos():
+    if not SITIO_PUBLICO:
+        abort(404)
     return app.response_class(_PAGINA_TERMINOS, mimetype="text/html")
 
 
@@ -1428,7 +1444,9 @@ def chicas_salir():
 
 
 # Familias de la agencia: la líder elige una al consultar (opcional) y filtra sus consultas por familia.
-FAMILIAS = ["Sirius", "Vega", "Super Novas", "Team Novas", "Novaris", "Astranova", "Orion", "Lunovas"]
+# Con la variable FAMILIAS (separadas por coma) se cambian; vacía ("-") = no se pregunta familia.
+_FAMILIAS_SN = "Sirius,Vega,Super Novas,Team Novas,Novaris,Astranova,Orion,Lunovas"
+FAMILIAS = [f.strip() for f in os.getenv("FAMILIAS", _FAMILIAS_SN).split(",") if f.strip() and f.strip() != "-"]
 
 
 def _cuando(fecha_hora: str) -> str:
@@ -1768,16 +1786,16 @@ def objetivo_config(mes):
 # ---------------------------------------------------------------------
 # Avisos al celular de las líderes (notificaciones push)
 # ---------------------------------------------------------------------
-avisos = avisos_push.Avisos(app.config["SECRET_KEY"], db, planilla_web.ZONA)
+avisos = avisos_push.Avisos(app.config["SECRET_KEY"], db, planilla_web.ZONA, MARCA, CON_LOGO)
 
 
 @app.get("/manifest.webmanifest")
 def manifiesto():
     """Para que en el iPhone se pueda "Agregar a inicio" (ahí recién deja recibir avisos) y se vea como app."""
-    datos = {"name": "Supernovas", "short_name": "Supernovas", "start_url": "/consultas", "scope": "/",
+    datos = {"name": MARCA, "short_name": MARCA, "start_url": "/consultas", "scope": "/",
              "display": "standalone", "background_color": "#0b1222", "theme_color": "#0b1222",
              "icons": [{"src": "/img/logo-sn-192.png", "sizes": "192x192", "type": "image/png"},
-                       {"src": "/img/logo-sn-512.png", "sizes": "512x512", "type": "image/png"}]}
+                       {"src": "/img/logo-sn-512.png", "sizes": "512x512", "type": "image/png"}] if CON_LOGO else []}
     return app.response_class(json.dumps(datos), mimetype="application/manifest+json")
 
 
@@ -1879,7 +1897,7 @@ if __name__ == "__main__":
     threading.Thread(target=_mantenimiento, daemon=True).start()
     threading.Thread(target=avisos.bucle, daemon=True).start()
     from waitress import serve
-    print(f"Web de Supernovas escuchando en el puerto {PUERTO}", flush=True)
+    print(f"Web de {MARCA} escuchando en el puerto {PUERTO}", flush=True)
     opciones = {"host": "0.0.0.0", "port": PUERTO, "threads": 4, "ident": ""}
     if EN_RAILWAY:
         # Detrás del proxy de Railway: la IP real es la que agrega Railway (el último salto),

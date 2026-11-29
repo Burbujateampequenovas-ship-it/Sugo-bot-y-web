@@ -18,12 +18,12 @@ input:focus{border-color:var(--verde)}
 {% block cuerpo %}
 <main class="caja">
   <div class="encabezado">
-    <img src="/img/logo-sn-128.webp" alt="" width="64" height="64" style="border-radius:50%">
+    {% if con_logo %}<img src="/img/logo-sn-128.webp" alt="" width="64" height="64" style="border-radius:50%">{% endif %}
     {% if para_chicas %}
-    <h1>Consultas Supernovas</h1>
+    <h1>Consultas {{ marca }}</h1>
     <p>Ingresá con tu usuario y contraseña.</p>
     {% else %}
-    <h1>Panel Supernovas</h1>
+    <h1>Panel {{ marca }}</h1>
     <p>Acceso solo para el equipo.</p>
     {% endif %}
   </div>

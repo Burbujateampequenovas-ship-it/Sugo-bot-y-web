@@ -48,7 +48,7 @@ td{padding:9px 10px;border-top:1px solid var(--linea);text-align:right;font-vari
   {% if error %}<p class="mensaje-error" role="alert">{{ error }}</p>{% endif %}
   <div class="titulo-seccion">
     <h1>Tráfico de la web</h1>
-    <p>Últimos 14 días · agenciasupernovas.com</p>
+    <p>Últimos 14 días · {{ request.host }}</p>
   </div>
 
   {% set h = hoy or {"visitas": 0, "tiktok": 0, "instagram": 0, "otros": 0, "clic_safe": 0, "clic_adultos": 0, "celular": 0, "compu": 0} %}

@@ -2,10 +2,10 @@
 {% block titulo %}Mis consultas{% endblock %}
 {% block cabeza %}
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/img/logo-sn-192.png">
+{% if con_logo %}<link rel="apple-touch-icon" href="/img/logo-sn-192.png">{% endif %}
 <meta name="theme-color" content="#0b1222">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Supernovas">
+<meta name="apple-mobile-web-app-title" content="{{ marca }}">
 {% endblock %}
 {% block estilos %}
 .barra-chica{position:sticky;top:0;z-index:5;background:var(--superficie);border-bottom:1px solid var(--linea)}
@@ -103,7 +103,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--verde);outline:none}
 {% block cuerpo %}
 <header class="barra-chica">
   <div class="dentro">
-    <a class="logo" href="/consultas"><img src="/img/logo-sn-72.webp" alt="" width="34" height="34"><span>SUPER<b>NOVAS</b></span></a>
+    <a class="logo" href="/consultas">{% if con_logo %}<img src="/img/logo-sn-72.webp" alt="" width="34" height="34">{% endif %}<span>{{ marca_barra }}</span></a>
     <nav class="pestanas" aria-label="Secciones"><a href="/consultas" aria-current="page">Consultas</a></nav>
     <div class="derecha">
       <button class="tema" type="button" data-cambiar-tema aria-label="Cambiar entre modo claro y oscuro">
@@ -121,7 +121,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--verde);outline:none}
   </div>
   <div class="caja-avisos" id="caja-avisos" data-clave="{{ clave_avisos }}" hidden>
     <p data-modo="activar">🔔 Activá los avisos y te llega una notificación al celular cuando te respondemos.</p>
-    <p data-modo="iphone">🔔 Para recibir avisos en iPhone: tocá <b>Compartir</b> → <b>Agregar a inicio</b> y abrí Supernovas desde ese ícono.</p>
+    <p data-modo="iphone">🔔 Para recibir avisos en iPhone: tocá <b>Compartir</b> → <b>Agregar a inicio</b> y abrí {{ marca }} desde ese ícono.</p>
     <p data-modo="bloqueados">🔕 Los avisos están bloqueados. Para activarlos, permití las notificaciones de esta página en la configuración del navegador.</p>
     <div class="acciones">
       <button class="boton boton-principal" type="button" id="activar-avisos" data-modo="activar">Activar avisos</button>
@@ -159,11 +159,13 @@ input:focus,textarea:focus,select:focus{border-color:var(--verde);outline:none}
       <label for="id_sugo">ID Sugo</label>
       <input id="id_sugo" name="id_sugo" inputmode="numeric" autocomplete="off" maxlength="12" required
              pattern="\s*\d{8,10}\s*" value="{{ cuenta.id_sugo }}">
+      {% if familias %}
       <label for="familia">Familia <span class="opcional">(opcional)</span></label>
       <select id="familia" name="familia">
         <option value="">Sin familia</option>
         {% for f in familias %}<option>{{ f }}</option>{% endfor %}
       </select>
+      {% endif %}
       <label for="consulta">Tu consulta</label>
       <textarea id="consulta" name="consulta" maxlength="{{ max_largo }}" required></textarea>
       <span class="contador" id="contador"></span>

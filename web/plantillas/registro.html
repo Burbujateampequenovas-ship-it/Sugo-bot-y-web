@@ -16,7 +16,7 @@ small{display:block;color:var(--tinta-suave);font-size:13px;margin-bottom:14px}
 {% block cuerpo %}
 <main class="caja">
   <div class="encabezado">
-    <img src="/img/logo-sn-128.webp" alt="" width="64" height="64" style="border-radius:50%">
+    {% if con_logo %}<img src="/img/logo-sn-128.webp" alt="" width="64" height="64" style="border-radius:50%">{% endif %}
     <h1>Crear tu usuario</h1>
     <p>Te invitaron al panel. Elegí tu usuario y contraseña. Este link sirve una sola vez.</p>
   </div>
