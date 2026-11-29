@@ -141,6 +141,14 @@ def preparar() -> None:
         except Exception:
             if "leida" not in {c["name"] for c in inspect(motor).get_columns("consultas")}:
                 raise
+    if "dueno" not in {c["name"] for c in inspect(motor).get_columns("usuarios_panel")}:
+        falso = "FALSE" if motor.dialect.name == "postgresql" else "0"
+        try:
+            with motor.begin() as con:
+                con.execute(text(f"ALTER TABLE usuarios_panel ADD COLUMN dueno BOOLEAN NOT NULL DEFAULT {falso}"))
+        except Exception:
+            if "dueno" not in {c["name"] for c in inspect(motor).get_columns("usuarios_panel")}:
+                raise
     # Índices para lo que más se busca (si ya existen, no hace nada).
     with motor.begin() as con:
         for nombre, tabla, columnas_indice in INDICES:
