@@ -12,10 +12,8 @@
 -->
 Bienvenida ❤️
 
-NO RESPONDAS MENSAJES DENTRO DE LA APP HASTA QUE NO DEMOS TU ALTA. TU AGENCIA Y FAMILIA ES EL TEAM NOVAS ⚠️
+NO RESPONDAS MENSAJES DENTRO DE LA APP HASTA QUE NO DEMOS TU ALTA. TU AGENCIA Y FAMILIA SON LAS PEQUEÑAS NOVAS⚠️
 
 Aqui encontraras toda la info y el link de descarga de la APP SUGO ⬇️
 
-https://t.me/+lRWZdVzPd7UyYjEx
-
-Nuestro horario de atención es de 14 a 22hs
+https://t.me/+9yys0gKrcv5kYjVh

@@ -16,7 +16,7 @@ POR FAVOR LEER!!!⚠️⚠️⚠️
 
 PASO 1⃣: UNETE A ESTE GRUPO Y BUSCA LA SOLAPA CAPACITACIÓN, MIRA LOS VIDEOS Y LOS TIPS
 
-LINK: https://t.me/+ir80o6-b_vg0ZjEx
+LINK: https://t.me/+e9O2ySGu9YBlYmZh
 ---------------------------------------------
 
 PASO 2⃣: INGRESA A CAPACITACIÓN EN LA FECHA Y HORARIO INDICADO
@@ -34,4 +34,7 @@ CLAVE PARA INGRESAR {clave}
 
 PASO 3⃣: COMIENZA A EXPLORAR LA APP SOLO SI VISTE LOS VIDEOS O TE CAPACITASTE
 
-Horario de atencion en Telegram: 14 hs a 22 hs
+PASO 4️⃣: TENES QUE PONER EN TU NOMBRE LOS EMOJIS DE LA AGENCIA. ES OBLIGATORIO. ↩️
+🦋˚₊‧ nombre ‧₊˚✨
+
+Horario de atencion en Telegram: 14 hs a 22 hs.
